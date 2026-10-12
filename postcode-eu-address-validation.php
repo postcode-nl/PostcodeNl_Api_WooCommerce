@@ -9,7 +9,7 @@
  * License: BSD-2-Clause-FreeBSD
  * License URI: https://directory.fsf.org/wiki/License:BSD-2-Clause-FreeBSD
  * Text Domain: postcode-eu-address-validation
- * Requires at least: 5.3
+ * Requires at least: 6.3
  * Tested up to: 7.1
  * Requires PHP: 7.4
  * WC requires at least: 8.5

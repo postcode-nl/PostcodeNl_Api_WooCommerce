@@ -9,7 +9,15 @@
 		"build": "wp-scripts build",
 		"packages-update": "wp-scripts packages-update",
 		"plugin-zip": "wp-scripts plugin-zip",
-		"start": "wp-scripts start"
+		"start": "wp-scripts start",
+		"env:setup": "sh bin/setup-env.sh",
+		"env:start": "sh bin/provision.sh",
+		"env:stop": "docker compose stop",
+		"env:destroy": "docker compose down -v --remove-orphans",
+		"test:php": "docker compose run --rm tests",
+		"test:php:8.1": "PHP_VERSION=8.1 docker compose run --rm tests",
+		"test:php:8.5": "PHP_VERSION=8.5 docker compose run --rm tests",
+		"test:php:matrix": "npm run test:php:8.1 && npm run test:php:8.5"
 	},
 	"devDependencies": {
 		"@eslint/js": "^9.34.0",

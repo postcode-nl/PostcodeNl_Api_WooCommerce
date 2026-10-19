@@ -1,0 +1,28 @@
+# Rootless Docker overrides, loaded via COMPOSE_FILE in .env when the daemon runs rootless.
+# Containers run as 0:0 (the host user maps to container root), the dev-site port must be >= 1024,
+# and vendor/ lives in a volume because container root cannot write to the host checkout.
+services:
+
+  wordpress:
+    user: "0:0"
+    ports: !override
+      - "${WP_PORT:-8090}:80"
+
+  db:
+    user: "0:0"
+
+  tests:
+    user: "0:0"
+    # Root runs WP-CLI, which needs this to pass its root check.
+    environment:
+      WP_CLI_ALLOW_ROOT: "1"
+    volumes:
+      - vendor:/var/www/html/wp-content/plugins/postcode-eu-address-validation/vendor
+
+  composer:
+    user: "0:0"
+    volumes:
+      - vendor:/app/vendor
+
+volumes:
+  vendor:

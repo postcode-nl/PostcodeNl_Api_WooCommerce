@@ -1,0 +1,84 @@
+name: postcode-eu-address-validation
+
+# Persistent WordPress core + database, outside the checkout.
+# Override with WP_ENV_DIR (default: XDG data dir).
+
+services:
+
+  wordpress:
+    image: wordpress:${WP_TAG:-7.1-php8.5}
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    depends_on:
+      - db
+    ports:
+      - "${WP_PORT:-80}:80"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wp
+      WORDPRESS_DB_PASSWORD: password
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DEBUG: "1"
+    volumes:
+      - ${WP_ENV_DIR:-${HOME}/.local/share/postcode-eu-address-validation}/wordpress:/var/www/html
+      - .:/var/www/html/wp-content/plugins/postcode-eu-address-validation
+
+  db:
+    image: mariadb:lts
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    environment:
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wp
+      MYSQL_PASSWORD: password
+      MYSQL_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - ${WP_ENV_DIR:-${HOME}/.local/share/postcode-eu-address-validation}/db:/var/lib/mysql
+      - ./bin/mysql-init:/docker-entrypoint-initdb.d:ro
+
+  adminer:
+    image: adminer
+    ports:
+      - "${ADMINER_PORT:-8888}:8080"
+
+  tests:
+    image: wordpress:cli-php${PHP_VERSION:-8.5}
+    profiles: ["tests"]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    depends_on:
+      - db
+      - wordpress
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wp
+      WORDPRESS_DB_PASSWORD: password
+      WORDPRESS_DB_NAME: wordpress
+      # No home dir in the container, so WP-CLI's default cache path is not writable.
+      WP_CLI_CACHE_DIR: /tmp/wp-cli-cache
+      WP_PHPUNIT__TESTS_CONFIG: /var/www/html/wp-content/plugins/postcode-eu-address-validation/tests/wp-tests-config.php
+      WP_TESTS_PHPUNIT_POLYFILLS_PATH: /var/www/html/wp-content/plugins/postcode-eu-address-validation/vendor/yoast/phpunit-polyfills
+    volumes:
+      - ${WP_ENV_DIR:-${HOME}/.local/share/postcode-eu-address-validation}/wordpress:/var/www/html
+      - .:/var/www/html/wp-content/plugins/postcode-eu-address-validation
+    working_dir: /var/www/html/wp-content/plugins/postcode-eu-address-validation
+    command:
+      - sh
+      - -c
+      - |
+        while [ ! -f /var/www/html/wp-load.php ]; do sleep 1; done
+        if [ ! -f vendor/bin/phpunit ]; then
+          echo "vendor/bin/phpunit not found - run 'composer install' in the plugin checkout first." >&2
+          exit 1
+        fi
+        php vendor/bin/phpunit
+
+  # Composer runs in a container to keep its version consistent across machines
+  # and to not require it on the host. Under rootless Docker it writes into the
+  # vendor volume instead of the checkout (see compose.rootless.yaml).
+  composer:
+    image: composer:2
+    profiles: ["tools"]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    working_dir: /app
+    environment:
+      COMPOSER_HOME: /tmp/composer
+    volumes:
+      - .:/app

@@ -1,3 +1,5 @@
 .idea/
 .stignore
 node_modules
+vendor/
+.env

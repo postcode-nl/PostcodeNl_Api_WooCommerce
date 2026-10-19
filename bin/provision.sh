@@ -49,7 +49,11 @@ echo "Installing PHP dependencies..."
 dc run --rm composer install
 
 echo "Starting the stack..."
-dc up -d
+if ! dc up -d --wait --wait-timeout 180; then
+	echo "The stack did not become ready. Recent database log:" >&2
+	dc logs --tail=80 db >&2 || :
+	exit 1
+fi
 
 echo "Installing WordPress (if needed)..."
 dc run --rm \
@@ -59,8 +63,25 @@ dc run --rm \
 	-e ADMIN_PASSWORD="$ADMIN_PASSWORD" \
 	-e ADMIN_EMAIL="$ADMIN_EMAIL" \
 	tests sh -c '
-		while [ ! -f /var/www/html/wp-load.php ]; do sleep 1; done
-		until mysql -h "$WORDPRESS_DB_HOST" -u "$WORDPRESS_DB_USER" -p"$WORDPRESS_DB_PASSWORD" -e "SELECT 1" >/dev/null 2>&1; do sleep 1; done
+		set -eu
+		tries=30
+		while [ ! -f /var/www/html/wp-load.php ]; do
+			tries=$((tries - 1))
+			if [ "$tries" -le 0 ]; then
+				echo "wp-load.php did not appear within 30s; is the wordpress container running?" >&2
+				exit 1
+			fi
+			sleep 1
+		done
+		tries=30
+		until mysql -h "$WORDPRESS_DB_HOST" -u "$WORDPRESS_DB_USER" -p"$WORDPRESS_DB_PASSWORD" -e "SELECT 1" >/dev/null 2>&1; do
+			tries=$((tries - 1))
+			if [ "$tries" -le 0 ]; then
+				echo "The database at $WORDPRESS_DB_HOST is unreachable after 30s." >&2
+				exit 1
+			fi
+			sleep 1
+		done
 		wp core is-installed || wp core install \
 			--url="$SITE_URL" --title="$SITE_TITLE" \
 			--admin_user="$ADMIN_USER" --admin_password="$ADMIN_PASSWORD" \
@@ -72,6 +93,7 @@ dc run --rm \
 
 echo "Installing WooCommerce and the Storefront theme..."
 dc run --rm tests sh -c '
+	set -eu
 	wp plugin is-installed woocommerce || wp plugin install woocommerce
 	wp plugin activate woocommerce
 	wp theme is-installed storefront || wp theme install storefront

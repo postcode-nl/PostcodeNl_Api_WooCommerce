@@ -9,7 +9,8 @@ services:
     image: wordpress:${WP_TAG:-7.1-php8.5}
     user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     ports:
       - "${WP_PORT:-80}:80"
     environment:
@@ -23,8 +24,11 @@ services:
       - .:/var/www/html/wp-content/plugins/postcode-eu-address-validation
 
   db:
-    image: mariadb:lts
+    # Must match the existing datadir.
+    image: ${DB_TAG:-mariadb:lts}
     user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    # Avoid corrupting tc.log on shutdown.
+    stop_grace_period: 30s
     environment:
       MYSQL_DATABASE: wordpress
       MYSQL_USER: wp
@@ -33,6 +37,13 @@ services:
     volumes:
       - ${WP_ENV_DIR:-${HOME}/.local/share/postcode-eu-address-validation}/db:/var/lib/mysql
       - ./bin/mysql-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Query over TCP; the image healthcheck needs root.
+      test: ['CMD-SHELL', 'mariadb --protocol=tcp -h 127.0.0.1 -u "$$MYSQL_USER" -p"$$MYSQL_PASSWORD" -e "SELECT 1" >/dev/null 2>&1']
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 60s
 
   adminer:
     image: adminer
@@ -44,8 +55,10 @@ services:
     profiles: ["tests"]
     user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
     depends_on:
-      - db
-      - wordpress
+      db:
+        condition: service_healthy
+      wordpress:
+        condition: service_started
     environment:
       WORDPRESS_DB_HOST: db
       WORDPRESS_DB_USER: wp
@@ -63,7 +76,16 @@ services:
       - sh
       - -c
       - |
-        while [ ! -f /var/www/html/wp-load.php ]; do sleep 1; done
+        set -eu
+        tries=30
+        until [ -f /var/www/html/wp-load.php ]; do
+          tries=$$((tries - 1))
+          if [ "$$tries" -le 0 ]; then
+            echo "wp-load.php did not appear within 30s - is the wordpress container running?" >&2
+            exit 1
+          fi
+          sleep 1
+        done
         if [ ! -f vendor/bin/phpunit ]; then
           echo "vendor/bin/phpunit not found - run 'composer install' in the plugin checkout first." >&2
           exit 1

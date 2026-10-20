@@ -11,6 +11,7 @@
 		"plugin-zip": "wp-scripts plugin-zip",
 		"start": "wp-scripts start",
 		"env:setup": "sh bin/setup-env.sh",
+		"env:setup-shop": "docker compose run --rm -i tests bash bin/setup-test-shop.sh",
 		"env:start": "sh bin/provision.sh",
 		"env:stop": "docker compose stop",
 		"env:destroy": "docker compose down -v --remove-orphans",

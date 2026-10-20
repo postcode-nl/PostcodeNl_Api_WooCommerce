@@ -6,6 +6,7 @@
 #   3. start the stack
 #   4. install WordPress (English (UK); Nederlands available) if needed
 #   5. install WooCommerce + the Storefront theme (idempotent)
+#   6. optionally set up a WooCommerce test shop -> via bin/setup-test-shop.sh
 #
 # Usage:
 #    - `sudo bin/provision.sh`     # if your user cannot use the Docker socket
@@ -99,5 +100,38 @@ dc run --rm tests sh -c '
 	wp theme is-installed storefront || wp theme install storefront
 	wp theme activate storefront
 '
+
+# Optional test-shop setup. Non-interactive runs skip the prompt unless SETUP_SHOP
+# is set explicitly; the setup script itself is idempotent.
+setup_shop=0
+# Set SETUP_SHOP=1 or 0 to answer without prompting.
+case "${SETUP_SHOP:-ask}" in
+	1|yes|true)
+		setup_shop=1
+		;;
+	0|no|false)
+		setup_shop=0
+		;;
+	*)
+		if [ -t 0 ]; then
+			printf 'Set up a WooCommerce test shop now? [y/N] ' >&2
+			answer=
+			read -r answer || :
+			case "$answer" in
+				[yY]|[yY][eE][sS])
+					setup_shop=1
+					;;
+			esac
+		fi
+		;;
+esac
+
+if [ "$setup_shop" = "1" ]; then
+	echo "Setting up the WooCommerce test shop..."
+	dc run --rm -i \
+		-e ADMIN_USER="$ADMIN_USER" \
+		-e ADMIN_PASSWORD="$ADMIN_PASSWORD" \
+		tests bash bin/setup-test-shop.sh
+fi
 
 echo "Done. Site: $SITE_URL (admin: $ADMIN_USER / $ADMIN_PASSWORD)"

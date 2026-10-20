@@ -16,7 +16,7 @@ final class CheckoutValidationTest extends TestCase
 
 	/**
 	 * @test
-	 * @dataProvider validation_off_options_provider
+	 * @dataProvider validationOffProvider
 	 *
 	 * @param array<string, string> $overrides Plugin settings that disable validation.
 	 */
@@ -45,7 +45,7 @@ final class CheckoutValidationTest extends TestCase
 	 *
 	 * @return array<string, array<int, array<string, string>>>
 	 */
-	public function validation_off_options_provider(): array
+	public function validationOffProvider(): array
 	{
 		return [
 			'inactive account'        => [['apiAccountStatus' => 'new']],
@@ -55,7 +55,7 @@ final class CheckoutValidationTest extends TestCase
 
 	/**
 	 * @test
-	 * @dataProvider supported_country_required_field_cases_provider
+	 * @dataProvider supportedCountryProvider
 	 *
 	 * @param array<string, string> $overrides Plugin settings for the case.
 	 * @param array<string, string> $fields Posted checkout fields, keyed by field name.
@@ -87,7 +87,7 @@ final class CheckoutValidationTest extends TestCase
 	 *
 	 * @return array<string, array<int, mixed>>
 	 */
-	public function supported_country_required_field_cases_provider(): array
+	public function supportedCountryProvider(): array
 	{
 		return [
 			'billing default NL'         => [

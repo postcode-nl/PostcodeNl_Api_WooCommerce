@@ -18,7 +18,7 @@ final class MainTest extends TestCase
 	/** @test */
 	public function stored_credentials_loaded_from_option(): void
 	{
-		$this->_seed_options([
+		$this->_applyOptions([
 			'apiKey'    => 'key-123',
 			'apiSecret' => 'secret-456',
 		]);

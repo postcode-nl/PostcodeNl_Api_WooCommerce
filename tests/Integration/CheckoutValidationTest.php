@@ -16,13 +16,13 @@ final class CheckoutValidationTest extends TestCase
 
 	/**
 	 * @test
-	 * @dataProvider validation_off_options
+	 * @dataProvider validation_off_options_provider
 	 *
 	 * @param array<string, string> $overrides Plugin settings that disable validation.
 	 */
 	public function checkout_errors_stay_untouched_when_validation_off(array $overrides): void
 	{
-		$this->_seed_options($overrides);
+		$this->_applyOptions($overrides);
 		Main::getInstance()->loadOptions();
 
 		$errors = new \WP_Error();
@@ -45,7 +45,7 @@ final class CheckoutValidationTest extends TestCase
 	 *
 	 * @return array<string, array<int, array<string, string>>>
 	 */
-	public function validation_off_options(): array
+	public function validation_off_options_provider(): array
 	{
 		return [
 			'inactive account'        => [['apiAccountStatus' => 'new']],
@@ -55,7 +55,7 @@ final class CheckoutValidationTest extends TestCase
 
 	/**
 	 * @test
-	 * @dataProvider supported_country_required_field_cases
+	 * @dataProvider supported_country_required_field_cases_provider
 	 *
 	 * @param array<string, string> $overrides Plugin settings for the case.
 	 * @param array<string, string> $fields Posted checkout fields, keyed by field name.
@@ -69,7 +69,7 @@ final class CheckoutValidationTest extends TestCase
 		string $expectedMessage
 	): void
 	{
-		$this->_seed_options($overrides);
+		$this->_applyOptions($overrides);
 		Main::getInstance()->loadOptions();
 
 		$errors = new \WP_Error();
@@ -87,7 +87,7 @@ final class CheckoutValidationTest extends TestCase
 	 *
 	 * @return array<string, array<int, mixed>>
 	 */
-	public function supported_country_required_field_cases(): array
+	public function supported_country_required_field_cases_provider(): array
 	{
 		return [
 			'billing default NL'         => [

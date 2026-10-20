@@ -29,14 +29,14 @@ abstract class TestCase extends WP_UnitTestCase
 	{
 		parent::set_up();
 
-		$this->_seed_options();
+		$this->_applyOptions();
 		Main::getInstance()->loadOptions();
 	}
 
 	/**
 	 * @param array $overrides
 	 */
-	protected function _seed_options(array $overrides = []): void
+	protected function _applyOptions(array $overrides = []): void
 	{
 		$options = array_merge(static::DEFAULT_OPTIONS, $overrides);
 

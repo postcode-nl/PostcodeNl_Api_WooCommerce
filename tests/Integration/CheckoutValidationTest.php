@@ -8,11 +8,9 @@ use PostcodeNl\AddressAutocomplete\Main;
 final class CheckoutValidationTest extends TestCase
 {
 	protected const BILLING_SELECT_MESSAGE = '<strong>Please enter and select a billing address.</strong>';
-	protected const BILLING_POSTCODE_MESSAGE = '<strong>Please enter a postcode and house number for the '
-		. 'billing address.</strong>';
+	protected const BILLING_POSTCODE_MESSAGE = '<strong>Please enter a postcode and house number for the billing address.</strong>';
 	protected const SHIPPING_SELECT_MESSAGE = '<strong>Please enter and select a shipping address.</strong>';
-	protected const SHIPPING_POSTCODE_MESSAGE = '<strong>Please enter a postcode and house number for the '
-		. 'shipping address.</strong>';
+	protected const SHIPPING_POSTCODE_MESSAGE = '<strong>Please enter a postcode and house number for the shipping address.</strong>';
 
 	/**
 	 * @test

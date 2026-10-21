@@ -243,9 +243,12 @@ class Main
 		wp_enqueue_style('postcode-eu-autofill-admin', static::$pluginUrl . '/assets/css/admin.css', array(), static::VERSION);
 	}
 
-	public function getSettings(): array
+    /**
+     * @return array<string,mixed>
+     */
+    public function getSettings(): array
 	{
-		$nonce = wp_create_nonce(PROXY::NONCE_ACTION);
+		$nonce = wp_create_nonce(Proxy::NONCE_ACTION);
 
 		return [
 			'actions' => [

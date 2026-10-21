@@ -27,3 +27,31 @@ define('WP_PHP_BINARY', getenv('WP_PHP_BINARY') ?: PHP_BINARY);
 define('WP_DEBUG', true);
 
 $table_prefix = 'wptests_';
+
+// Skip the slow reinstall; WP_UnitTestCase rolls each test back.
+if (!defined('WP_INSTALLING'))
+{
+	require ABSPATH . 'wp-includes/version.php';
+
+	try
+	{
+		$testDb = @new \mysqli(DB_HOST, DB_USER, DB_PASSWORD, DB_NAME);
+		if (!$testDb->connect_errno)
+		{
+			$result = @$testDb->query(
+				"SELECT option_value FROM {$table_prefix}options WHERE option_name = 'db_version'"
+			);
+			$installedDbVersion = $result ? ($result->fetch_row()[0] ?? null) : null;
+			if ((int)$installedDbVersion === (int)$wp_db_version)
+			{
+				putenv('WP_TESTS_SKIP_INSTALL=1');
+			}
+
+			$testDb->close();
+		}
+	}
+	catch (\Throwable $e)
+	{
+		// Fall through to a fresh install.
+	}
+}

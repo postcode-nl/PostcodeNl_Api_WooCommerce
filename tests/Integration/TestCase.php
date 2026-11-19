@@ -70,7 +70,8 @@ abstract class TestCase extends WP_UnitTestCase
 	 * @param int $status HTTP status code to return.
 	 * @param string|array $body Raw body, or an array that is JSON encoded.
 	 * @param array<string, string> $headers Response headers.
-	 * @param callable|null $url_matcher Receives the request URL; return false to leave that request unmocked.
+	 * @param callable|null $url_matcher Receives the request URL and arguments; return false to leave that request
+	 *                                   unmocked. One-argument closures that only take the URL still work.
 	 */
 	protected function mockApiResponse(int $status, $body, array $headers = [], ?callable $url_matcher = null): void
 	{
@@ -82,7 +83,7 @@ abstract class TestCase extends WP_UnitTestCase
 			$headers,
 			$url_matcher
 		) {
-			if ($url_matcher !== null && !$url_matcher($url))
+			if ($url_matcher !== null && !$url_matcher($url, $args))
 			{
 				return $preempt;
 			}

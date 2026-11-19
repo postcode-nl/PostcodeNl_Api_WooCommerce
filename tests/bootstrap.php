@@ -59,7 +59,15 @@ tests_add_filter('muplugins_loaded', static function () {
 	add_action('after_setup_theme', static function () {
 		if (class_exists('WC_Install'))
 		{
+			// The installer schedules actions before Action Scheduler's data store initializes on `init`.
+			$silenceScheduler = static function (bool $trigger, string $function): bool {
+				return in_array($function, ['as_schedule_single_action', 'as_next_scheduled_action'], true)
+					? false
+					: $trigger;
+			};
+			add_filter('doing_it_wrong_trigger_error', $silenceScheduler, 10, 2);
 			WC_Install::install();
+			remove_filter('doing_it_wrong_trigger_error', $silenceScheduler, 10);
 		}
 	});
 

@@ -126,7 +126,8 @@ final class SettingsTest extends TestCase
 	/** @test */
 	public function enabled_countries_skip_disabled(): void
 	{
-		$this->_applyOptions(['apiDisabledCountries' => ['BEL']]);
+		// The settings form persists disabled countries as an ISO3-keyed map.
+		$this->_applyOptions(['apiDisabledCountries' => ['BEL' => 'BEL']]);
 		Main::getInstance()->loadOptions();
 
 		$enabledCountries = Main::getInstance()->getSettings()['enabledCountries'];

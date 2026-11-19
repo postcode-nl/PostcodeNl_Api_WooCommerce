@@ -28,10 +28,25 @@ if (!file_exists("{$_tests_dir}/includes/functions.php"))
 
 require_once "{$_tests_dir}/includes/functions.php";
 
-// Fail on unmocked outbound HTTP requests; tests intercept them via `pre_http_request`.
+/**
+ * Warn on outbound HTTP requests that no test mocked.
+ *
+ * `$preempt` is WordPress's short-circuit value: `false` means no filter handled the request, while a response
+ * array or `WP_Error` means one did and WordPress returns it instead of requesting. Mocks run at priority -10,
+ * ahead of this priority-0 guard, so non-false values pass through untouched; `false` means unmocked.
+ *
+ * @param false|array|\WP_Error $preempt Short-circuit value from earlier filters.
+ * @param array $args Request arguments.
+ * @param string $url Request URL.
+ * @return false|array|\WP_Error
+ */
 tests_add_filter('pre_http_request', static function ($preempt, array $args, string $url) {
-	// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error
-	trigger_error('Unexpected HTTP request in tests: ' . $url, E_USER_WARNING);
+	if ($preempt === false)
+	{
+		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error
+		trigger_error('Unexpected HTTP request in tests: ' . $url, E_USER_WARNING);
+	}
+
 	return $preempt;
 }, 0, 3);
 

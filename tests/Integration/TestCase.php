@@ -25,12 +25,27 @@ abstract class TestCase extends WP_UnitTestCase
 		'allowAutofillIntlBypass' => 'n',
 	];
 
+	/** @var callable[] Stubbed HTTP filters added by mockApiResponse(), removed in tear_down(). */
+	protected $_httpMockFilters = [];
+
 	public function set_up(): void
 	{
 		parent::set_up();
 
 		$this->_applyOptions();
 		Main::getInstance()->loadOptions();
+	}
+
+	public function tear_down(): void
+	{
+		foreach ($this->_httpMockFilters as $filter)
+		{
+			remove_filter('pre_http_request', $filter, -10);
+		}
+
+		$this->_httpMockFilters = [];
+
+		parent::tear_down();
 	}
 
 	/**
@@ -47,5 +62,72 @@ abstract class TestCase extends WP_UnitTestCase
 		}
 
 		update_option(static::OPTION_KEY, $options);
+	}
+
+	/**
+	 * Stub outbound HTTP requests until the current test ends.
+	 *
+	 * @param int $status HTTP status code to return.
+	 * @param string|array $body Raw body, or an array that is JSON encoded.
+	 * @param array<string, string> $headers Response headers.
+	 * @param callable|null $url_matcher Receives the request URL; return false to leave that request unmocked.
+	 */
+	protected function mockApiResponse(int $status, $body, array $headers = [], ?callable $url_matcher = null): void
+	{
+		$encodedBody = is_array($body) ? wp_json_encode($body) : (string) $body;
+
+		$filter = static function ($preempt, array $args, string $url) use (
+			$status,
+			$encodedBody,
+			$headers,
+			$url_matcher
+		) {
+			if ($url_matcher !== null && !$url_matcher($url))
+			{
+				return $preempt;
+			}
+
+			return [
+				'headers'  => new \WpOrg\Requests\Utility\CaseInsensitiveDictionary($headers),
+				'body'     => $encodedBody,
+				'response' => ['code' => $status, 'message' => 'OK'],
+				'cookies'  => [],
+				'filename' => null,
+			];
+		};
+
+		add_filter('pre_http_request', $filter, -10, 3);
+		$this->_httpMockFilters[] = $filter;
+	}
+
+	/**
+	 * Runs $callback while ignoring "Array to string conversion" warnings, which PHPUnit would turn into exceptions.
+	 *
+	 * Source issue 8: ApiClient concatenates the response array into the 429 and 503 messages.
+	 *
+	 * @param callable $callback Returns the value under test.
+	 * @return mixed
+	 */
+	protected function _withoutWarningExceptions(callable $callback)
+	{
+		$previousHandler = set_error_handler(
+			static function (int $errno, string $message, string $file = '', int $line = 0) use (&$previousHandler) {
+				if ($errno === E_WARNING && $message === 'Array to string conversion')
+				{
+					return true;
+				}
+
+				return $previousHandler !== null && $previousHandler($errno, $message, $file, $line);
+			}
+		);
+
+		try
+		{
+			return $callback();
+		}
+		finally
+		{
+			restore_error_handler();
+		}
 	}
 }

@@ -431,7 +431,7 @@ final class OptionsTest extends TestCase
 
 		$this->mockApiResponse(503, ['error' => 'unavailable']);
 
-		$result = $this->_withoutWarningExceptions(
+		$result = $this->_callWithSuppressedArrayToStringWarning(
 			static fn(): bool => Main::getInstance()->getOptions()->checkApiDown()
 		);
 

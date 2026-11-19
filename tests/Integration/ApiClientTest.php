@@ -140,7 +140,7 @@ final class ApiClientTest extends TestCase
 	}
 
 	/**
-	 * Session values around the `/^[a-z\d\-_.]{8,64}$/i` pattern.
+	 * Session values at and past the length and character limits.
 	 *
 	 * @return array<string, array<int, mixed>>
 	 */
@@ -183,7 +183,7 @@ final class ApiClientTest extends TestCase
 		$this->expectException($exception);
 
 		// Source issue 8: 429 and 503 concatenate the response array into the message.
-		$this->_withoutWarningExceptions(fn(): array => $this->_client->accountInfo());
+		$this->_callWithSuppressedArrayToStringWarning(fn(): array => $this->_client->accountInfo());
 	}
 
 	/**

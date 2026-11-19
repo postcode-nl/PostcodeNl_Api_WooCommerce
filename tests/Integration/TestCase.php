@@ -109,7 +109,7 @@ abstract class TestCase extends WP_UnitTestCase
 	 * @param callable $callback Returns the value under test.
 	 * @return mixed
 	 */
-	protected function _withoutWarningExceptions(callable $callback)
+	protected function _callWithSuppressedArrayToStringWarning(callable $callback)
 	{
 		$previousHandler = set_error_handler(
 			static function (int $errno, string $message, string $file = '', int $line = 0) use (&$previousHandler) {

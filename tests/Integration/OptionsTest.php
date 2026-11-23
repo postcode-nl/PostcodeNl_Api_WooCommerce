@@ -157,21 +157,6 @@ final class OptionsTest extends TestCase
 	}
 
 	/** @test */
-	public function legacy_postcode_only_flag_forces_default_mode(): void
-	{
-		$this->_applyOptions(['netherlandsMode' => 'postcodeOnly', 'netherlandsPostcodeOnly' => true]);
-		Main::getInstance()->loadOptions();
-
-		// Source issue 1: the legacy conversion looks inverted. Expect 'postcodeOnly' here once fixed.
-		self::assertSame('default', Main::getInstance()->getOptions()->netherlandsMode);
-
-		$this->_applyOptions(['netherlandsMode' => 'postcodeOnly']);
-		Main::getInstance()->loadOptions();
-
-		self::assertSame('postcodeOnly', Main::getInstance()->getOptions()->netherlandsMode);
-	}
-
-	/** @test */
 	public function api_down_failure_persisted(): void
 	{
 		Main::getInstance()->registerApiDown();
@@ -402,9 +387,12 @@ final class OptionsTest extends TestCase
 	public function expired_retry_window_marks_invalid_credentials(): void
 	{
 		$this->_applyOptions([
-			'apiAccountName'    => 'Stale Account',
-			'apiFailedDateTime' => (new DateTime('-31 seconds'))->format('Y-m-d H:i:s'),
-			'apiFailedCount'    => 1,
+			'apiAccountName'      => 'Stale Account',
+			'apiAccountLimit'     => '100.00',
+			'apiAccountUsage'     => '99.00',
+			'apiAccountStartDate' => '2020-01-01',
+			'apiFailedDateTime'   => (new DateTime('-31 seconds'))->format('Y-m-d H:i:s'),
+			'apiFailedCount'      => 1,
 		]);
 		Main::getInstance()->loadOptions();
 
@@ -414,7 +402,10 @@ final class OptionsTest extends TestCase
 
 		$row = get_option(self::OPTION_KEY);
 		self::assertSame('invalidCredentials', $row['apiAccountStatus']);
-		self::assertNull($row['apiAccountName']);
+		foreach (['apiAccountName', 'apiAccountLimit', 'apiAccountUsage', 'apiAccountStartDate'] as $key)
+		{
+			self::assertNull($row[$key], $key);
+		}
 		self::assertSame(0, $row['apiFailedCount']);
 		self::assertSame('', $row['apiFailedDateTime']);
 	}

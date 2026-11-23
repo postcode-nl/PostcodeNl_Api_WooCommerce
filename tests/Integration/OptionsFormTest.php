@@ -9,6 +9,14 @@ use WPDieException;
 /** Settings page submit: access, nonce, saved fields, account refresh, and local storage cache bust. */
 final class OptionsFormTest extends TestCase
 {
+	private const OLD_ACCOUNT = [
+		'apiAccountStatus'    => 'active',
+		'apiAccountName'      => 'Old Account',
+		'apiAccountLimit'     => '100.00',
+		'apiAccountUsage'     => '99.00',
+		'apiAccountStartDate' => '2020-01-01',
+	];
+
 	protected const SUBMIT_KEY = Options::FORM_NAME_PREFIX . 'submit';
 	protected const NONCE_KEY = Options::FORM_NAME_PREFIX . 'nonce';
 
@@ -95,7 +103,7 @@ final class OptionsFormTest extends TestCase
 	}
 
 	/** @test */
-	public function unknown_display_mode_reset_while_unknown_dutch_mode_kept(): void
+	public function unknown_modes_reset_to_default(): void
 	{
 		$this->_loginAs('administrator');
 		$this->_mockAccountInfo();
@@ -104,43 +112,53 @@ final class OptionsFormTest extends TestCase
 
 		$row = get_option(self::OPTION_KEY);
 		self::assertSame('default', $row['displayMode']);
-		// Source issue 2: the Dutch-mode allow-list never runs, so the value is stored. Expect 'default' once fixed.
-		self::assertSame('nope', $row['netherlandsMode']);
+		self::assertSame('default', $row['netherlandsMode']);
+	}
+
+	/** @test */
+	public function cleared_key_resets_account_without_request(): void
+	{
+		$this->_applyOptions(self::OLD_ACCOUNT);
+		Main::getInstance()->loadOptions();
+		$this->_loginAs('administrator');
+		$requests = $this->_mockAccountInfo();
+
+		$this->_submit(['apiKey' => '']);
+
+		self::assertSame(0, $requests->count);
+		$this->_assertAccountCleared(get_option(self::OPTION_KEY));
 	}
 
 	/**
-	 * New credentials invalidate the stored account status and name; the submit saves that reset before the account
-	 * refresh, so the row is inspected at the moment the refresh request goes out. Unchanged credentials keep both.
+	 * During an outage the refresh changes nothing, so the row shows what the submit itself kept or cleared.
 	 *
 	 * @test
 	 * @dataProvider credentialsProvider
 	 *
 	 * @param array<string, string> $credentials Posted key and secret.
-	 * @param string $expectedSecret Stored secret after the submit.
-	 * @param string $statusAtRefresh Account status stored when the account request goes out.
-	 * @param string|null $nameAtRefresh Account name stored when the account request goes out.
+	 * @param bool $cleared Whether the old account information is gone.
 	 */
-	public function account_reset_before_refresh_only_for_changed_credentials(
+	public function old_account_kept_through_outage_only_for_unchanged_credentials(
 		array $credentials,
-		string $expectedSecret,
-		string $statusAtRefresh,
-		?string $nameAtRefresh
+		bool $cleared
 	): void
 	{
-		$this->_applyOptions(['apiAccountName' => 'Old Account']);
+		$this->_applyOptions(self::OLD_ACCOUNT);
 		Main::getInstance()->loadOptions();
 		$this->_loginAs('administrator');
-
-		$rowAtRefresh = null;
-		$this->_mockAccountInfo(static function () use (&$rowAtRefresh): void {
-			$rowAtRefresh = get_option(self::OPTION_KEY);
-		});
+		$this->mockApiResponse(500, ['error' => 'failure']);
 
 		$this->_submit($credentials);
 
-		self::assertSame($statusAtRefresh, $rowAtRefresh['apiAccountStatus']);
-		self::assertSame($nameAtRefresh, $rowAtRefresh['apiAccountName']);
-		self::assertSame($expectedSecret, get_option(self::OPTION_KEY)['apiSecret']);
+		$row = get_option(self::OPTION_KEY);
+		if ($cleared)
+		{
+			$this->_assertAccountCleared($row);
+		}
+		else
+		{
+			self::assertSame(self::OLD_ACCOUNT, array_intersect_key($row, self::OLD_ACCOUNT));
+		}
 	}
 
 	/**
@@ -151,14 +169,9 @@ final class OptionsFormTest extends TestCase
 	public function credentialsProvider(): array
 	{
 		return [
-			'key changed'    => [['apiKey' => 'new-api-key', 'apiSecret' => ''], 'test-api-secret', 'new', null],
-			'secret changed' => [['apiKey' => 'test-api-key', 'apiSecret' => 'new-secret'], 'new-secret', 'new', null],
-			'unchanged'      => [
-				['apiKey' => 'test-api-key', 'apiSecret' => ''],
-				'test-api-secret',
-				'active',
-				'Old Account',
-			],
+			'key changed'    => [['apiKey' => 'new-api-key', 'apiSecret' => ''], true],
+			'secret changed' => [['apiKey' => 'test-api-key', 'apiSecret' => 'new-secret'], true],
+			'unchanged'      => [['apiKey' => 'test-api-key', 'apiSecret' => ''], false],
 		];
 	}
 
@@ -173,11 +186,7 @@ final class OptionsFormTest extends TestCase
 		$row = get_option(self::OPTION_KEY);
 		self::assertSame('active', $row['apiAccountStatus']);
 		self::assertSame('Test Account', $row['apiAccountName']);
-
-		// Source issue 5: the refresh is saved from the pre-reload object, so Main still holds the pre-refresh status.
-		self::assertSame('new', Main::getInstance()->getOptions()->getApiStatusDescription());
-
-		Main::getInstance()->loadOptions();
+		self::assertSame('new-secret', $row['apiSecret']);
 		self::assertSame('active', Main::getInstance()->getOptions()->getApiStatusDescription());
 	}
 
@@ -225,6 +234,18 @@ final class OptionsFormTest extends TestCase
 			'deny to allow'   => ['n', 'y', false],
 			'deny stays deny' => ['n', 'n', false],
 		];
+	}
+
+	/**
+	 * @param array<string, mixed> $row Saved option row.
+	 */
+	protected function _assertAccountCleared(array $row): void
+	{
+		self::assertSame('new', $row['apiAccountStatus']);
+		foreach (['apiAccountName', 'apiAccountLimit', 'apiAccountUsage', 'apiAccountStartDate'] as $key)
+		{
+			self::assertNull($row[$key], $key);
+		}
 	}
 
 	protected function _loginAs(string $role): void

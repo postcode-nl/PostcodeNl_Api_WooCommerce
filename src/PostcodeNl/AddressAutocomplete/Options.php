@@ -99,15 +99,7 @@ class Options
 		$data = get_option(static::OPTION_KEY, []);
 		$this->apiKey = $data['apiKey'] ?? '';
 		$this->apiSecret = $data['apiSecret'] ?? '';
-		// Convert legacy option to new mode
-		if (isset($data['netherlandsPostcodeOnly']) && $data['netherlandsPostcodeOnly'])
-		{
-			$this->netherlandsMode = static::NETHERLANDS_MODE_DEFAULT;
-		}
-		else
-		{
-			$this->netherlandsMode = $data['netherlandsMode'] ?? static::NETHERLANDS_MODE_DEFAULT;
-		}
+		$this->netherlandsMode = $data['netherlandsMode'] ?? static::NETHERLANDS_MODE_DEFAULT;
 		$this->displayMode = $data['displayMode'] ?? static::DISPLAY_MODE_DEFAULT;
 		$this->allowAutofillIntlBypass = $data['allowAutofillIntlBypass'] ?? 'n';
 		$this->_supportedCountries = json_decode($data['supportedCountries'] ?? 'NULL', true);
@@ -722,9 +714,8 @@ class Options
 	protected function _handleSubmit(): void
 	{
 		// Nonce already verified at this point.
-		$options = Main::getInstance()->getOptions();
-		$existingKey = $options->apiKey;
-		$existingSecret = $options->apiSecret;
+		$existingKey = $this->apiKey;
+		$existingSecret = $this->apiSecret;
 		$this->_apiDisabledCountries = [];
 		foreach (array_column($this->getSupportedCountries(), 'iso3') as $countryCode)
 		{
@@ -746,7 +737,7 @@ class Options
 
 		$changedOptions = [];
 
-		foreach ($options as $option => $value)
+		foreach ($this as $option => $value)
 		{
 			$postName = static::FORM_NAME_PREFIX . $option;
 			// Only overwrite the API secret if anything has been set
@@ -760,7 +751,7 @@ class Options
 				continue;
 			}
 
-			if ($option === 'netherlandsPostcodeMode')
+			if ($option === 'netherlandsMode')
 			{
 				if (isset($_POST[$postName]) && array_key_exists($_POST[$postName], $this->getNetherlandsModeDescriptions()))
 				{
@@ -787,38 +778,46 @@ class Options
 				$newValue = sanitize_text_field($_POST[$postName] ?? $value);
 			}
 
-			$options->{$option} = $newValue;
+			$this->{$option} = $newValue;
 			$changedOptions[$option] = $value !== $newValue;
 		}
 
-		if ($options->apiKey !== $existingKey || $options->apiSecret !== $existingSecret)
+		if ($this->apiKey !== $existingKey || $this->apiSecret !== $existingSecret)
 		{
-			$this->_apiAccountStatus = static::API_ACCOUNT_STATUS_NEW;
-			$this->_apiAccountName = null;
+			$this->_clearAccountInformation();
 		}
 
-		if ($changedOptions['allowPoBoxShipping'] && $options->allowPoBoxShipping === 'n')
+		if ($changedOptions['allowPoBoxShipping'] && $this->allowPoBoxShipping === 'n')
 		{
 			// PO boxes no longer allowed, flush local storage to remove any stored PO box addresses.
 			$this->_localStorageTimestamp = time();
 		}
 
-		$options->save();
-		Main::getInstance()->loadOptions();
-
-		// Retrieve account information after updating the options
 		if ($this->hasKeyAndSecret())
 		{
 			$this->_updateAccountInformation();
-			$options->save();
 		}
+
+		$this->save();
+		// Rebuild Main's options and proxy from the saved row, so the rest of the request uses the new credentials.
+		Main::getInstance()->loadOptions();
+	}
+
+	protected function _clearAccountInformation(): void
+	{
+		$this->_apiAccountStatus = static::API_ACCOUNT_STATUS_NEW;
+		$this->_apiAccountName = null;
+		$this->_apiAccountLimit = null;
+		$this->_apiAccountUsage = null;
+		$this->_apiAccountStartDate = null;
 	}
 
 	protected function _updateAccountInformation(): void
 	{
 		try
 		{
-			$accountInformation = Main::getInstance()->getProxy()->getClient()->accountInfo();
+			// Use this object's credentials: on submit they can differ from Main's proxy.
+			$accountInformation = (new ApiClient($this->apiKey, $this->apiSecret))->accountInfo();
 			if ($accountInformation['hasAccess'] ?? false)
 			{
 				$this->_apiAccountStatus = static::API_ACCOUNT_STATUS_ACTIVE;
@@ -841,8 +840,8 @@ class Options
 		}
 		catch (AuthenticationException $e)
 		{
+			$this->_clearAccountInformation();
 			$this->_apiAccountStatus = static::API_ACCOUNT_STATUS_INVALID_CREDENTIALS;
-			$this->_apiAccountName = null;
 			$this->_clearApiFailure();
 		}
 		catch (ForbiddenException $e)

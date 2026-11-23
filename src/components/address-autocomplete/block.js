@@ -34,6 +34,13 @@ const AutocompleteBlock = ({isEditingAddress, setIsEditingAddress, setAddress, .
 		for (const key of Object.keys(addressRef.current))
 		{
 			const prop = settings.addressFieldMapping[key] ?? null;
+
+			// No province (unmapped or not provided): keep the customer's choice. Clearing the address still clears it.
+			if (prop === 'province' && apiAddress !== null && values.province == null)
+			{
+				continue;
+			}
+
 			if (prop !== null)
 			{
 				mappedValues[key] = String(values[prop] ?? '');

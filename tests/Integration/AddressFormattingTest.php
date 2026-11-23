@@ -77,6 +77,32 @@ final class AddressFormattingTest extends TestCase
 	}
 
 	/** @test */
+	public function unmapped_province_name_logged(): void
+	{
+		$messages = [];
+		$capture = static function (string $message, string $level) use (&$messages): string {
+			$messages[] = [$level, $message];
+
+			return $message;
+		};
+		add_filter('woocommerce_logger_log_message', $capture, 10, 2);
+
+		try
+		{
+			$this->_invokeProxy('_getStateCode', [
+				'country' => ['iso3Code' => 'ESP'],
+				'details' => ['espProvince' => ['name' => 'Atlantis']],
+			]);
+		}
+		finally
+		{
+			remove_filter('woocommerce_logger_log_message', $capture, 10);
+		}
+
+		self::assertContains(['warning', 'No WooCommerce state code for ESP province `Atlantis`.'], $messages);
+	}
+
+	/** @test */
 	public function mapped_state_codes_known_to_woocommerce(): void
 	{
 		$stateCodes = require Main::$pluginDirPath . 'src/state-codes.php';

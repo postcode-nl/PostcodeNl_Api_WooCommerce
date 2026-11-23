@@ -142,7 +142,18 @@ class Proxy
 		}
 
 		$stateCodes = require Main::$pluginDirPath . 'src/state-codes.php';
-		return $stateCodes[$countryIso3][$name] ?? null;
+		if (!isset($stateCodes[$countryIso3][$name]))
+		{
+			// The map in src/state-codes.php no longer matches the API's names.
+			wc_get_logger()->warning(
+				sprintf('No WooCommerce state code for %s province `%s`.', $countryIso3, $name),
+				['source' => 'PostcodeNl-WooCommerce-' . Main::VERSION]
+			);
+
+			return null;
+		}
+
+		return $stateCodes[$countryIso3][$name];
 	}
 
 	public function dutchAddressLookup(): void

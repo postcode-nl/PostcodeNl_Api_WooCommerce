@@ -167,7 +167,15 @@
 
 		for (const [key, field] of Object.entries(addressForms[addressType].addressFields))
 		{
-			mappedValues[key] = String(values[settings.addressFieldMapping[key]] ?? '');
+			const prop = settings.addressFieldMapping[key];
+
+			// No province (unmapped or not provided): keep the customer's choice.
+			if (prop === 'province' && values.province == null)
+			{
+				continue;
+			}
+
+			mappedValues[key] = String(values[prop] ?? '');
 			field[0].value = mappedValues[key];
 			field[0].dispatchEvent(new Event('change', {bubbles: true, cancelable: true}));
 		}

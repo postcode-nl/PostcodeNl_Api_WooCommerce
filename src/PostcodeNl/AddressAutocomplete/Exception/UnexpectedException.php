@@ -4,7 +4,11 @@ namespace PostcodeNl\AddressAutocomplete\Exception;
 
 defined('ABSPATH') || exit;
 
+/** Unhandled HTTP status; the code is that status. */
 class UnexpectedException extends ClientException
 {
-	protected $code = 503;
+	public function isOutage(): bool
+	{
+		return $this->getCode() >= 500;
+	}
 }

@@ -102,33 +102,12 @@ abstract class TestCase extends WP_UnitTestCase
 	}
 
 	/**
-	 * Runs $callback while ignoring "Array to string conversion" warnings, which PHPUnit would turn into exceptions.
-	 *
-	 * Source issue 8: ApiClient concatenates the response array into the 429 and 503 messages.
-	 *
-	 * @param callable $callback Returns the value under test.
-	 * @return mixed
+	 * Fail outbound HTTP requests with a connection timeout until the current test ends.
 	 */
-	protected function _callWithSuppressedArrayToStringWarning(callable $callback)
+	protected function mockTransportError(): void
 	{
-		$previousHandler = set_error_handler(
-			static function (int $errno, string $message, string $file = '', int $line = 0) use (&$previousHandler) {
-				if ($errno === E_WARNING && $message === 'Array to string conversion')
-				{
-					return true;
-				}
-
-				return $previousHandler !== null && $previousHandler($errno, $message, $file, $line);
-			}
-		);
-
-		try
-		{
-			return $callback();
-		}
-		finally
-		{
-			restore_error_handler();
-		}
+		$filter = static fn() => new \WP_Error('http_request_failed', 'cURL error 28: timed out');
+		add_filter('pre_http_request', $filter, -10);
+		$this->_httpMockFilters[] = $filter;
 	}
 }

@@ -182,8 +182,7 @@ final class ApiClientTest extends TestCase
 
 		$this->expectException($exception);
 
-		// Source issue 8: 429 and 503 concatenate the response array into the message.
-		$this->_callWithSuppressedArrayToStringWarning(fn(): array => $this->_client->accountInfo());
+		$this->_client->accountInfo();
 	}
 
 	/**
@@ -211,9 +210,7 @@ final class ApiClientTest extends TestCase
 	/** @test */
 	public function transport_error_becomes_remote_request_exception(): void
 	{
-		$filter = static fn() => new \WP_Error('http_request_failed', 'cURL error 28: timed out');
-		add_filter('pre_http_request', $filter, -10);
-		$this->_httpMockFilters[] = $filter;
+		$this->mockTransportError();
 
 		$this->expectException(RemoteRequestException::class);
 		$this->expectExceptionMessage('Connection error number `http_request_failed`: `cURL error 28: timed out`.');
@@ -369,14 +366,6 @@ final class ApiClientTest extends TestCase
 				'nl/v1/addresses/bag/addressable-object/0363010000696734',
 			],
 		];
-	}
-
-	/** @test */
-	public function unavailable_unexpected_and_forbidden_exceptions_carry_status_codes(): void
-	{
-		self::assertSame(503, (new ServerUnavailableException())->getCode());
-		self::assertSame(503, (new UnexpectedException())->getCode());
-		self::assertSame(403, (new ForbiddenException())->getCode());
 	}
 
 	/**

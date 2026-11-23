@@ -7,9 +7,6 @@ use PostcodeNl\AddressAutocomplete\Exception\AuthenticationException;
 use PostcodeNl\AddressAutocomplete\Exception\ClientException;
 use PostcodeNl\AddressAutocomplete\Exception\Exception;
 use PostcodeNl\AddressAutocomplete\Exception\ForbiddenException;
-use PostcodeNl\AddressAutocomplete\Exception\RemoteRequestException;
-use PostcodeNl\AddressAutocomplete\Exception\ServerUnavailableException;
-use PostcodeNl\AddressAutocomplete\Exception\UnexpectedException;
 use function get_option;
 use function update_option;
 
@@ -833,11 +830,6 @@ class Options
 			$this->_apiAccountStartDate = $accountInformation['subscription']['startDate'] ?? null;
 			$this->_clearApiFailure();
 		}
-		catch (ServerUnavailableException | UnexpectedException | RemoteRequestException $e)
-		{
-			// Unreachable API says nothing about the account: keep its last known status.
-			$this->registerApiDown();
-		}
 		catch (AuthenticationException $e)
 		{
 			$this->_clearAccountInformation();
@@ -851,8 +843,15 @@ class Options
 		}
 		catch (ClientException $e)
 		{
-			// The API responded, so it is not down; the error says nothing about the account.
-			$this->_clearApiFailure();
+			// Outages and other errors say nothing about the account: keep its last known status.
+			if ($e->isOutage())
+			{
+				$this->registerApiDown();
+			}
+			else
+			{
+				$this->_clearApiFailure();
+			}
 		}
 	}
 

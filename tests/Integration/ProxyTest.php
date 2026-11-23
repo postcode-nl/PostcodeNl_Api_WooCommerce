@@ -2,8 +2,6 @@
 
 namespace PostcodeNl\Tests\Integration;
 
-use PostcodeNl\AddressAutocomplete\Exception\BadRequestException;
-use PostcodeNl\AddressAutocomplete\Exception\Exception;
 use PostcodeNl\AddressAutocomplete\Main;
 use PostcodeNl\AddressAutocomplete\Proxy;
 use WPDieException;
@@ -86,15 +84,16 @@ final class ProxyTest extends TestCase
 	 *
 	 * @param string $method Proxy endpoint method.
 	 */
-	public function missing_session_header_escapes_as_plugin_exception(string $method): void
+	public function missing_session_header_rejected_without_request(string $method): void
 	{
 		$this->_useValidNonce();
+		$this->_mockCapturing(200, []);
 
-		// Source issue 6: thrown outside the endpoint's try, so it skips _handleException() and the JSON error.
-		$this->expectException(Exception::class);
-		$this->expectExceptionMessage('X-Autocomplete-Session');
+		$response = $this->_dieResponse([Main::getInstance()->getProxy(), $method]);
 
-		Main::getInstance()->getProxy()->$method();
+		self::assertTrue($response['error']);
+		self::assertStringContainsString('X-Autocomplete-Session', $response['message']);
+		self::assertSame([], $this->_requestedUrls);
 	}
 
 	/**
@@ -127,58 +126,63 @@ final class ProxyTest extends TestCase
 
 	/**
 	 * @test
-	 * @dataProvider apiStatusProvider
+	 * @dataProvider apiFailureProvider
 	 *
-	 * @param int $status HTTP status code returned by the API.
-	 * @param class-string<\Throwable> $thrown Exception that leaves the proxy.
+	 * @param int|null $apiStatus HTTP status returned by the API, or null for a transport error.
+	 * @param string $body Raw API response body.
+	 * @param int $responseStatus HTTP status the proxy answers with; the frontend falls back to manual entry on 503.
 	 * @param int $failedCount Expected apiFailedCount in the option row.
 	 */
-	public function api_failure_reported_and_outage_recorded(int $status, string $thrown, int $failedCount): void
+	public function api_failure_answered_with_json_error(
+		?int $apiStatus,
+		string $body,
+		int $responseStatus,
+		int $failedCount
+	): void
 	{
 		$this->_useValidNonce();
 		$_SERVER[self::SESSION_SERVER_KEY] = 'session-1234';
-		$this->mockApiResponse($status, '{}');
-		$proxy = Main::getInstance()->getProxy();
+		if ($apiStatus === null)
+		{
+			$this->mockTransportError();
+		}
+		else
+		{
+			$this->mockApiResponse($apiStatus, $body);
+		}
 
-		$caught = null;
 		try
 		{
-			// Source issue 8: 429 and 503 concatenate the response array into the message.
-			$this->_callWithSuppressedArrayToStringWarning(static function () use ($proxy): void {
-				$proxy->autocomplete();
-			});
+			Main::getInstance()->getProxy()->autocomplete();
+			self::fail('No WPDieException thrown.');
 		}
-		catch (WPDieException | BadRequestException $e)
+		catch (WPDieException $e)
 		{
-			$caught = $e;
-		}
-
-		self::assertInstanceOf($thrown, $caught);
-		if ($caught instanceof WPDieException)
-		{
-			self::assertTrue(json_decode($caught->getMessage(), true)['error']);
+			self::assertTrue(json_decode($e->getMessage(), true)['error']);
+			self::assertSame($responseStatus, $e->getCode());
 		}
 
 		self::assertSame($failedCount, $this->_failedCount());
 	}
 
 	/**
-	 * API status codes with the proxy outcome and whether the API is marked down.
+	 * API failures with the proxy's response status and whether the API is marked down.
 	 *
 	 * @return array<string, array<int, mixed>>
 	 */
-	public function apiStatusProvider(): array
+	public function apiFailureProvider(): array
 	{
 		return [
-			'401' => [401, WPDieException::class, 0],
-			'403' => [403, WPDieException::class, 0],
-			'404' => [404, WPDieException::class, 0],
-			'429' => [429, WPDieException::class, 0],
-			'503' => [503, WPDieException::class, 1],
-			// Source issue 3: UnexpectedException has code 503, so it counts as an outage.
-			'500' => [500, WPDieException::class, 1],
-			// Source issue 4: BadRequestException is not in the logged list and is rethrown.
-			'400' => [400, BadRequestException::class, 0],
+			'400'             => [400, '{}', 200, 0],
+			'401'             => [401, '{}', 200, 0],
+			'403'             => [403, '{}', 403, 0],
+			'404'             => [404, '{}', 200, 0],
+			'418'             => [418, '{}', 200, 0],
+			'429'             => [429, '{}', 200, 0],
+			'invalid JSON'    => [200, 'not json', 200, 0],
+			'500'             => [500, '{}', 503, 1],
+			'503'             => [503, '{}', 503, 1],
+			'transport error' => [null, '', 503, 1],
 		];
 	}
 

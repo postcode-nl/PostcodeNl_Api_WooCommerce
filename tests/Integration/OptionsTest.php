@@ -427,9 +427,7 @@ final class OptionsTest extends TestCase
 		Main::getInstance()->loadOptions();
 		$this->_mockAccountInfoFailure($status);
 
-		$result = $this->_callWithSuppressedArrayToStringWarning(
-			static fn(): bool => Main::getInstance()->getOptions()->checkApiDown()
-		);
+		$result = Main::getInstance()->getOptions()->checkApiDown();
 
 		self::assertTrue($result);
 		self::assertFalse(Main::getInstance()->getOptions()->isApiActive());
@@ -473,9 +471,7 @@ final class OptionsTest extends TestCase
 		Main::getInstance()->loadOptions();
 		$this->_mockAccountInfoFailure($status);
 
-		$result = $this->_callWithSuppressedArrayToStringWarning(
-			static fn(): bool => Main::getInstance()->getOptions()->checkApiDown()
-		);
+		$result = Main::getInstance()->getOptions()->checkApiDown();
 
 		self::assertFalse($result);
 
@@ -547,9 +543,7 @@ final class OptionsTest extends TestCase
 			return;
 		}
 
-		$transportError = static fn() => new \WP_Error('http_request_failed', 'cURL error 28: timed out');
-		add_filter('pre_http_request', $transportError, -10);
-		$this->_httpMockFilters[] = $transportError;
+		$this->mockTransportError();
 	}
 
 	/**

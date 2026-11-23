@@ -295,11 +295,14 @@ class ApiClient
 			case 404:
 				throw new NotFoundException('The requested address could not be found.');
 			case 429:
-				throw new TooManyRequestsException('Too many requests made, please slow down: ' . $response);
+				throw new TooManyRequestsException('Too many requests made, please slow down.');
 			case 503:
-				throw new ServerUnavailableException('The international API server is currently not available: ' . $response);
+				throw new ServerUnavailableException('The international API server is currently not available.');
 			default:
-				throw new UnexpectedException(vsprintf('Unexpected server response code `%s`.', [$responseStatusCode]));
+				throw new UnexpectedException(
+					vsprintf('Unexpected server response code `%s`.', [$responseStatusCode]),
+					$responseStatusCode
+				);
 		}
 	}
 

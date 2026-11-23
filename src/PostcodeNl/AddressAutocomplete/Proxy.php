@@ -10,9 +10,6 @@ use PostcodeNl\AddressAutocomplete\Exception\Exception;
 use PostcodeNl\AddressAutocomplete\Exception\ForbiddenException;
 use PostcodeNl\AddressAutocomplete\Exception\InvalidSessionValueException;
 use PostcodeNl\AddressAutocomplete\Exception\NotFoundException;
-use PostcodeNl\AddressAutocomplete\Exception\ServerUnavailableException;
-use PostcodeNl\AddressAutocomplete\Exception\TooManyRequestsException;
-use PostcodeNl\AddressAutocomplete\Exception\UnexpectedException;
 
 class Proxy
 {
@@ -277,7 +274,9 @@ class Proxy
 		$sessionHeaderKey = 'HTTP_' . str_replace('-', '_', strtoupper(ApiClient::SESSION_HEADER_KEY));
 		if (!isset($_SERVER[$sessionHeaderKey]))
 		{
-			throw new Exception(sprintf('Missing HTTP session header `%s`.', ApiClient::SESSION_HEADER_KEY));
+			$this->_handleException(
+				new Exception(sprintf('Missing HTTP session header `%s`.', ApiClient::SESSION_HEADER_KEY))
+			);
 		}
 		$this->_session = sanitize_text_field(wp_unslash($_SERVER[$sessionHeaderKey]));
 	}
@@ -293,41 +292,44 @@ class Proxy
 			'stackTrace' => $e->getTraceAsString(),
 		];
 
-		switch (get_class($e))
+		if ($e instanceof AuthenticationException || $e instanceof ForbiddenException)
 		{
-			case AuthenticationException::class:
-			case ForbiddenException::class:
-				$logger->alert($e->getMessage(), $wooCommerceErrorContext);
-				break;
-			case InvalidSessionValueException::class:
-			case NotFoundException::class:
-				$logger->critical($e->getMessage(), $wooCommerceErrorContext);
-				break;
-			case TooManyRequestsException::class:
-			case ServerUnavailableException::class:
-			case UnexpectedException::class:
-				$logger->error($e->getMessage(), $wooCommerceErrorContext);
-				break;
-			case Exception::class:
-				$logger->warning($e->getMessage(), $wooCommerceErrorContext);
-				break;
-			default:
-				// Throw any other exceptions
-				throw $e;
+			$logger->alert($e->getMessage(), $wooCommerceErrorContext);
+		}
+		elseif ($e instanceof InvalidSessionValueException || $e instanceof NotFoundException)
+		{
+			$logger->critical($e->getMessage(), $wooCommerceErrorContext);
+		}
+		elseif ($e instanceof Exception)
+		{
+			$logger->warning($e->getMessage(), $wooCommerceErrorContext);
+		}
+		else
+		{
+			$logger->error($e->getMessage(), $wooCommerceErrorContext);
 		}
 
 		return ['error' => true, 'message' => $e->getMessage()];
 	}
 
+	/**
+	 * @param ClientException|Exception $e
+	 */
 	protected function _handleException(\Exception $e): void
 	{
-		if ($e->getCode() === 503)
+		// The frontend falls back to manual address entry on 503.
+		if ($e instanceof ClientException && $e->isOutage())
 		{
 			Main::getInstance()->registerApiDown();
+			$status = 503;
+		}
+		else
+		{
+			$status = $e instanceof ForbiddenException ? 403 : 200;
 		}
 
 		$response = $this->_logException($e);
-		wp_die(wp_json_encode($response), $e->getCode());
+		wp_die(wp_json_encode($response), $status);
 	}
 
 	protected function _getLanguage(): ?string

@@ -6,6 +6,8 @@ use DateTime;
 use PostcodeNl\AddressAutocomplete\Exception\AuthenticationException;
 use PostcodeNl\AddressAutocomplete\Exception\ClientException;
 use PostcodeNl\AddressAutocomplete\Exception\Exception;
+use PostcodeNl\AddressAutocomplete\Exception\ForbiddenException;
+use PostcodeNl\AddressAutocomplete\Exception\RemoteRequestException;
 use PostcodeNl\AddressAutocomplete\Exception\ServerUnavailableException;
 use PostcodeNl\AddressAutocomplete\Exception\UnexpectedException;
 use function get_option;
@@ -830,26 +832,36 @@ class Options
 			$this->_apiAccountLimit = $accountInformation['subscription']['limit'] ?? null;
 			$this->_apiAccountUsage = $accountInformation['subscription']['usage'] ?? null;
 			$this->_apiAccountStartDate = $accountInformation['subscription']['startDate'] ?? null;
-			$this->_apiFailedDateTime = null;
-			$this->_apiFailedCount = 0;
+			$this->_clearApiFailure();
+		}
+		catch (ServerUnavailableException | UnexpectedException | RemoteRequestException $e)
+		{
+			// Unreachable API says nothing about the account: keep its last known status.
+			$this->registerApiDown();
 		}
 		catch (AuthenticationException $e)
 		{
 			$this->_apiAccountStatus = static::API_ACCOUNT_STATUS_INVALID_CREDENTIALS;
 			$this->_apiAccountName = null;
-			$this->_apiFailedDateTime = null;
-			$this->_apiFailedCount = 0;
+			$this->_clearApiFailure();
+		}
+		catch (ForbiddenException $e)
+		{
+			$this->_apiAccountStatus = static::API_ACCOUNT_STATUS_INACTIVE;
+			$this->_clearApiFailure();
 		}
 		catch (ClientException $e)
 		{
-			if ($e instanceof ServerUnavailableException || $e instanceof UnexpectedException)
-			{
-				$this->registerApiDown();
-			}
-			// Set account status to off
-			$this->_apiAccountStatus = static::API_ACCOUNT_STATUS_NEW;
-			$this->_apiAccountName = null;
+			// The API responded, so it is not down; the error says nothing about the account.
+			$this->_clearApiFailure();
 		}
+	}
+
+	protected function _clearApiFailure(): void
+	{
+		$this->_apiFailedDateTime = null;
+		$this->_apiFailedCount = 0;
+		$this->_isApiDown = false;
 	}
 
 	protected function _getData(): array
@@ -930,6 +942,7 @@ class Options
 	{
 		$this->_apiFailedDateTime = new DateTime();
 		$this->_apiFailedCount++;
+		$this->_isApiDown = true;
 	}
 
 	public function checkApiDown(): bool
@@ -939,7 +952,8 @@ class Options
 			return false;
 		}
 
-		$modifier = static::API_RETRY_INTERVALS[$this->_apiFailedCount - 1] ?? end(static::API_RETRY_INTERVALS);
+		$intervals = static::API_RETRY_INTERVALS;
+		$modifier = $intervals[$this->_apiFailedCount - 1] ?? end($intervals);
 		$nextCheck = (clone $this->_apiFailedDateTime)->modify($modifier);
 		if ($nextCheck <= new DateTime())
 		{

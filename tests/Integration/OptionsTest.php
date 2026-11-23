@@ -181,8 +181,7 @@ final class OptionsTest extends TestCase
 		self::assertSame(1, $row['apiFailedCount']);
 		self::assertEqualsWithDelta(time(), (new DateTime($row['apiFailedDateTime']))->getTimestamp(), 5);
 
-		// Source issue 9: only the init closure flips the in-process flag, so this object still looks active.
-		self::assertTrue(Main::getInstance()->getOptions()->isApiActive());
+		self::assertFalse(Main::getInstance()->getOptions()->isApiActive());
 	}
 
 	/** @test */
@@ -420,44 +419,146 @@ final class OptionsTest extends TestCase
 		self::assertSame('', $row['apiFailedDateTime']);
 	}
 
-	/** @test */
-	public function expired_retry_window_records_server_failure(): void
+	/**
+	 * @test
+	 * @dataProvider outageProvider
+	 *
+	 * @param int|null $status HTTP status, or null for a transport error.
+	 */
+	public function outage_keeps_account_status_and_counts_failure(?int $status): void
 	{
 		$this->_applyOptions([
+			'apiAccountStatus'  => 'active',
+			'apiAccountName'    => 'Test Account',
 			'apiFailedDateTime' => (new DateTime('-31 seconds'))->format('Y-m-d H:i:s'),
 			'apiFailedCount'    => 1,
 		]);
 		Main::getInstance()->loadOptions();
-
-		$this->mockApiResponse(503, ['error' => 'unavailable']);
+		$this->_mockAccountInfoFailure($status);
 
 		$result = $this->_callWithSuppressedArrayToStringWarning(
 			static fn(): bool => Main::getInstance()->getOptions()->checkApiDown()
 		);
 
 		self::assertTrue($result);
+		self::assertFalse(Main::getInstance()->getOptions()->isApiActive());
 
 		$row = get_option(self::OPTION_KEY);
-		// Source issue 10: an outage resets the account status to 'new'.
-		self::assertSame('new', $row['apiAccountStatus']);
+		self::assertSame('active', $row['apiAccountStatus']);
+		self::assertSame('Test Account', $row['apiAccountName']);
 		self::assertSame(2, $row['apiFailedCount']);
 		self::assertEqualsWithDelta(time(), (new DateTime($row['apiFailedDateTime']))->getTimestamp(), 5);
 	}
 
-	/** @test */
-	public function retry_interval_past_interval_list_throws(): void
+	/**
+	 * Failures that mean the API could not be reached.
+	 *
+	 * @return array<string, array<int, int|null>>
+	 */
+	public function outageProvider(): array
+	{
+		return [
+			'unavailable'     => [503],
+			'unexpected'      => [500],
+			'transport error' => [null],
+		];
+	}
+
+	/**
+	 * @test
+	 * @dataProvider answeredErrorProvider
+	 *
+	 * @param int $status HTTP status of the account info response.
+	 * @param string $expectedStatus Account status afterwards.
+	 */
+	public function answered_error_ends_outage(int $status, string $expectedStatus): void
 	{
 		$this->_applyOptions([
-			'apiFailedDateTime' => (new DateTime('-14 minutes'))->format('Y-m-d H:i:s'),
+			'apiAccountStatus'  => 'active',
+			'apiAccountName'    => 'Test Account',
+			'apiFailedDateTime' => (new DateTime('-31 seconds'))->format('Y-m-d H:i:s'),
+			'apiFailedCount'    => 1,
+		]);
+		Main::getInstance()->loadOptions();
+		$this->_mockAccountInfoFailure($status);
+
+		$result = $this->_callWithSuppressedArrayToStringWarning(
+			static fn(): bool => Main::getInstance()->getOptions()->checkApiDown()
+		);
+
+		self::assertFalse($result);
+
+		$row = get_option(self::OPTION_KEY);
+		self::assertSame($expectedStatus, $row['apiAccountStatus']);
+		self::assertSame('Test Account', $row['apiAccountName']);
+		self::assertSame(0, $row['apiFailedCount']);
+		self::assertSame('', $row['apiFailedDateTime']);
+	}
+
+	/**
+	 * Error responses from a reachable API: only 403 says something about the account.
+	 *
+	 * @return array<string, array<int, int|string>>
+	 */
+	public function answeredErrorProvider(): array
+	{
+		return [
+			'forbidden'         => [403, 'inactive'],
+			'too many requests' => [429, 'active'],
+			'not found'         => [404, 'active'],
+		];
+	}
+
+	/**
+	 * @test
+	 * @dataProvider lastRetryIntervalProvider
+	 *
+	 * @param string $failedAgo Time since the last failure.
+	 * @param int $expectedRequests Account info requests made.
+	 */
+	public function retries_past_interval_list_wait_fifteen_minutes(string $failedAgo, int $expectedRequests): void
+	{
+		$this->_applyOptions([
+			'apiFailedDateTime' => (new DateTime($failedAgo))->format('Y-m-d H:i:s'),
 			'apiFailedCount'    => 7,
 		]);
 		Main::getInstance()->loadOptions();
 
-		// Source issue 7: Options.php:942 passes a class constant to end(), which requires a variable.
-		$this->expectException(\Error::class);
-		$this->expectExceptionMessageMatches('/passed by reference/');
+		[, $requestCount] = $this->_countHttpRequests(
+			static fn(): bool => Main::getInstance()->getOptions()->checkApiDown()
+		);
 
-		Main::getInstance()->getOptions()->checkApiDown();
+		self::assertSame($expectedRequests, $requestCount);
+	}
+
+	/**
+	 * Just inside and just past the last retry interval.
+	 *
+	 * @return array<string, array<int, string|int>>
+	 */
+	public function lastRetryIntervalProvider(): array
+	{
+		return [
+			'14 minutes ago' => ['-14 minutes', 0],
+			'16 minutes ago' => ['-16 minutes', 1],
+		];
+	}
+
+	/**
+	 * @param int|null $status HTTP status, or null for a transport error.
+	 */
+	protected function _mockAccountInfoFailure(?int $status): void
+	{
+		if ($status !== null)
+		{
+			$this->mockApiResponse($status, ['error' => 'failure']);
+
+			return;
+		}
+
+		$transportError = static fn() => new \WP_Error('http_request_failed', 'cURL error 28: timed out');
+		add_filter('pre_http_request', $transportError, -10);
+		$this->_httpMockFilters[] = $transportError;
 	}
 
 	/**

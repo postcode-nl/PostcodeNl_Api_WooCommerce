@@ -216,6 +216,7 @@ class Main
 			static::$pluginUrl . '/assets/js/postcode-eu-autofill.js',
 			[
 				static::AUTOCOMPLETE_LIBRARY_HANDLE,
+				'jquery',
 				'wp-i18n',
 			],
 			static::VERSION,

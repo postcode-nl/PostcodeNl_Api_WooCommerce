@@ -200,7 +200,7 @@
 	const setFieldValidity = function (field, errorMessage)
 	{
 		errorMessage = errorMessage || '';
-		console.assert($.type(errorMessage) === 'string', 'Error message must be a string.');
+		console.assert(typeof errorMessage === 'string', 'Error message must be a string.');
 		clearFieldValidity(field);
 
 		if (errorMessage === '')
@@ -453,7 +453,7 @@
 				resetHouseNumberSelect();
 				resetAddressFields(addressFields);
 				storedAddress.clear();
-				postcodeField.focus();
+				postcodeField.trigger('focus');
 			}
 		});
 
@@ -730,7 +730,7 @@
 			if (isSupportedCountryIntl(countryToState.val()))
 			{
 				reset();
-				intlField.focus();
+				intlField.trigger('focus');
 			}
 		});
 
@@ -947,12 +947,11 @@
 					text: '✕',
 					title:__('Remove address', 'postcode-eu-address-validation'),
 					class: 'postcode-eu-autofill-address-reset',
-					click: () => {
-						container.trigger('reset-address');
-						formRow.hide();
-					},
 				}
-			),
+			).on('click', () => {
+				container.trigger('reset-address');
+				formRow.hide();
+			}),
 			addressElement = $('<address>', {class: 'postcode-eu-autofill-address'});
 
 		formRow.append(resetButton, addressElement);

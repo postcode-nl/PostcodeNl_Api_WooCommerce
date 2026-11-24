@@ -93,7 +93,7 @@ const AutocompleteBlock = ({isEditingAddress, setIsEditingAddress, setAddress, .
 							setAddressWithStorage(
 								address,
 								[
-									`${address.street} ${address.houseNumber} ${address.houseNumberAddition ?? ''}`.trim(),
+									address.streetLine,
 									`${address.postcode} ${address.city}`,
 								]
 							);

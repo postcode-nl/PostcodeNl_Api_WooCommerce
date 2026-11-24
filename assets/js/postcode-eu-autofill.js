@@ -348,7 +348,8 @@
 		const setHouseNumberAddition = function (value)
 		{
 			currentAddress.houseNumberAddition = value;
-			currentAddress.streetLine = `${currentAddress.street} ${currentAddress.houseNumber} ${currentAddress.houseNumberAddition ?? ''}`.trim();
+			currentAddress.building = `${currentAddress.houseNumber} ${value ?? ''}`.trim();
+			currentAddress.streetLine = `${currentAddress.street} ${currentAddress.building}`;
 		};
 
 		postcodeField.on('input', () => {

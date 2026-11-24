@@ -229,7 +229,7 @@ const AddressLookup = forwardRef(
 		if (status === ADDRESS_RESULT_STATUS.VALID)
 		{
 			const mailLines = [
-				`${address.street} ${address.houseNumber} ${address.houseNumberAddition ?? ''}`.trim(),
+				address.streetLine,
 				`${address.postcode}  ${address.city}`,
 			];
 
@@ -269,9 +269,17 @@ const AddressLookup = forwardRef(
 				return result;
 			}
 
-			const isPlaceholder = houseNumberAdditionValue === ADDITION_PLACEHOLDER_VALUE;
+			const isPlaceholder = houseNumberAdditionValue === ADDITION_PLACEHOLDER_VALUE,
+				houseNumberAddition = isPlaceholder ? null : houseNumberAdditionValue,
+				building = `${result.address.houseNumber} ${houseNumberAddition ?? ''}`.trim();
+
 			return {
-				address: {...result.address, houseNumberAddition: isPlaceholder ? null : houseNumberAdditionValue},
+				address: {
+					...result.address,
+					houseNumberAddition,
+					building,
+					streetLine: `${result.address.street} ${building}`,
+				},
 				status: isPlaceholder ? null : ADDRESS_RESULT_STATUS.VALID,
 			};
 		});

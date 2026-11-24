@@ -72,6 +72,23 @@ final class AdminTest extends TestCase
 		);
 	}
 
+	/** @test */
+	public function enqueue_assets_filter_skips_enqueueing_but_keeps_library_registered(): void
+	{
+		add_filter('postcodenl_enqueue_assets', '__return_false');
+
+		Main::getInstance()->enqueueScripts();
+
+		self::assertTrue(wp_style_is(Main::AUTOCOMPLETE_LIBRARY_HANDLE, 'registered'));
+		self::assertTrue(wp_script_is(Main::AUTOCOMPLETE_LIBRARY_HANDLE, 'registered'));
+
+		foreach ([Main::AUTOCOMPLETE_LIBRARY_HANDLE, 'postcode-eu-autofill'] as $handle)
+		{
+			self::assertFalse(wp_style_is($handle, 'enqueued'), $handle);
+			self::assertFalse(wp_script_is($handle, 'enqueued'), $handle);
+		}
+	}
+
 	/**
 	 * @test
 	 * @dataProvider accountStatusProvider

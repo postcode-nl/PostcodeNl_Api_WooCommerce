@@ -194,7 +194,8 @@ class Main
 			true
 		);
 
-		if (!$this->_options->isApiActive())
+		// Registration above stays unconditional: the Blocks checkout scripts depend on the library handle.
+		if (!$this->_options->isApiActive() || !apply_filters('postcodenl_enqueue_assets', true))
 		{
 			return;
 		}

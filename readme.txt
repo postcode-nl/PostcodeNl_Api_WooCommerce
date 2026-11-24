@@ -51,6 +51,12 @@ We provide a filter to map WooCommerce address fields to address parts returned 
 
 For more information and usage see our [GitHub page](https://github.com/postcode-nl/PostcodeNl_Api_WooCommerce#address-form-field-mapping).
 
+= Limiting where scripts are loaded =
+
+Scripts and styles load on every frontend page by default. The `postcodenl_enqueue_assets` filter limits this, for example to checkout and account pages. Autocomplete won't work on pages where the filter returns false.
+
+For more information and usage see our [GitHub page](https://github.com/postcode-nl/PostcodeNl_Api_WooCommerce#limiting-where-scripts-are-loaded).
+
 == Third-Party Service Usage ==
 
 This plugin relies on the Postcode.eu API, a third-party service, for address autocompletion and validation. The use of this service is essential for the plugin's functionality, enabling it to provide accurate address suggestions and validations across multiple countries using official postal data.

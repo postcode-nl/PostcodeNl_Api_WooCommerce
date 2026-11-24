@@ -78,6 +78,19 @@ The default mapping is:
 > [!WARNING]
 > The mapping applies to newly selected and validated addresses in both the classic and block-based WooCommerce checkout. Changing a mapping does not migrate values already stored in WooCommerce carts, checkout sessions, or customer profiles. Existing data may have been saved in the format of the previous mapping. After changing a mapping, clear active WooCommerce customer sessions and review or migrate saved customer addresses as needed.
 
+### Limiting where scripts are loaded
+
+By default the plugin loads its scripts and styles on every frontend page, because a checkout or address form can be embedded anywhere. Use the `postcodenl_enqueue_assets` filter to load them only where you need them:
+
+```php
+add_filter('postcodenl_enqueue_assets', function ($enqueue) {
+    return is_checkout() || is_account_page();
+});
+```
+
+> [!WARNING]
+> Address autocomplete won't work, or won't be styled, on pages where the filter returns `false`. Make sure the condition covers every page with a checkout or address form, including checkouts embedded by page builders or in popups.
+
 ### WooCommerce block-based checkout
 
 The plugin now has support for the new block-based checkout.

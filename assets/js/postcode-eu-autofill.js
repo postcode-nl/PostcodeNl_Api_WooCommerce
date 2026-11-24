@@ -77,6 +77,23 @@
 	$(initialize); // On DOMReady
 	$(document.body).on('updated_checkout', initialize);
 
+	// WooCommerce replaces the state field when the country changes, e.g. a hidden input (NL) with a select (ES).
+	$(document.body).on('country_to_state_changing', () => {
+		for (const [addressType, {addressFields}] of Object.entries(addressForms))
+		{
+			const {state} = getAddressFields(addressType);
+
+			if (state)
+			{
+				addressFields.state = state;
+			}
+			else
+			{
+				delete addressFields.state; // Hidden state input, e.g. NL.
+			}
+		}
+	});
+
 	const isSupportedCountry = function (countryIso2)
 	{
 		for (let i in settings.enabledCountries)
@@ -323,7 +340,7 @@
 			postcodeField = container.find('.postcode-eu-autofill-nl-postcode input'),
 			houseNumberField = container.find('.postcode-eu-autofill-nl-house-number input'),
 			houseNumberSelect = container.find('.postcode-eu-autofill-nl-house-number-select select'),
-			addressFields = addressForms[addressType].addressFields = getAddressFields(addressType),
+			addressFields = addressForms[addressType].addressFields,
 			storedAddress = storedAddresses[addressType];
 
 		let lookupTimeout,
@@ -690,7 +707,7 @@
 			storedAddress = storedAddresses[addressType];
 
 		let autocompleteInstance = null,
-			addressFields = addressForms[addressType].addressFields = getAddressFields(addressType),
+			addressFields = addressForms[addressType].addressFields,
 			matches = [];
 
 		const isSupportedCountryIntl = function (countryIso2)

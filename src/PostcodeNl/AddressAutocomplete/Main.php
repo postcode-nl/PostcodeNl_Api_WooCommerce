@@ -188,7 +188,7 @@ class Main
 		);
 		wp_register_script(
 			static::AUTOCOMPLETE_LIBRARY_HANDLE,
-			static::$pluginUrl . '/assets/libraries/postcode-eu-autocomplete-address.js',
+			static::$pluginUrl . '/assets/libraries/postcode-eu-autocomplete-address.min.js',
 			[],
 			static::VERSION,
 			true

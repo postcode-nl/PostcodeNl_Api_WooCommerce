@@ -142,6 +142,11 @@
 
 		for (let i in addressFields)
 		{
+			if (settings.addressFieldMapping[i] === 'province')
+			{
+				continue;
+			}
+
 			let field = addressFields[i];
 
 			if (field.length > 0 && field.prop('type') !== 'hidden')

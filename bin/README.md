@@ -40,6 +40,7 @@ sudo docker compose run --rm -i tests bash bin/setup-test-shop.sh  # rootful wit
 It prompts silently for the Postcode.eu API key and secret; Enter keeps the current values.
 Safe to re-run: products are matched by SKU, the classic checkout page by slug, and existing
 plugin settings are preserved. Set `POSTCODE_API_KEY` and `POSTCODE_API_SECRET` to skip the prompts.
+With credentials set, it checks the account with the API and prints the resulting status.
 
 ## Run tests
 

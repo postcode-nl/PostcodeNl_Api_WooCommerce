@@ -792,7 +792,7 @@ class Options
 
 		if ($this->hasKeyAndSecret())
 		{
-			$this->_updateAccountInformation();
+			$this->updateAccountInformation();
 		}
 
 		$this->save();
@@ -809,7 +809,10 @@ class Options
 		$this->_apiAccountStartDate = null;
 	}
 
-	protected function _updateAccountInformation(): void
+	/**
+	 * Fetch account status for current credentials from the API and save the options.
+	 */
+	public function updateAccountInformation(): void
 	{
 		try
 		{
@@ -853,6 +856,8 @@ class Options
 				$this->_clearApiFailure();
 			}
 		}
+
+		$this->save();
 	}
 
 	protected function _clearApiFailure(): void
@@ -955,8 +960,7 @@ class Options
 		$nextCheck = (clone $this->_apiFailedDateTime)->modify($modifier);
 		if ($nextCheck <= new DateTime())
 		{
-			$this->_updateAccountInformation();
-			$this->save(); // Persist success or updated failure state
+			$this->updateAccountInformation();
 		}
 
 		return $this->_apiFailedCount > 0;

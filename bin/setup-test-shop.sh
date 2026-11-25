@@ -209,5 +209,19 @@ $options["apiAccountInfoDateTime"] = gmdate("Y-m-d H:i:s", strtotime("-2 days"))
 update_option("_postcodenl_address_autocomplete_options", $options);
 '
 
+# Separate eval, so the plugin loads the credentials stored above. Countries first,
+# like the settings form: an active account refresh marks the country list as fresh.
+wp eval '
+$options = PostcodeNl\AddressAutocomplete\Main::getInstance()->getOptions();
+if (!$options->hasKeyAndSecret())
+{
+	echo "Postcode.eu API credentials not set: add them on the plugin settings page." . PHP_EOL;
+	return;
+}
+$options->getSupportedCountries();
+$options->updateAccountInformation();
+echo "Postcode.eu API account status: " . $options->getApiStatusDescription() . PHP_EOL;
+'
+
 echo "Test shop ready: $(wp option get home) (admin: $ADMIN_USER / $ADMIN_PASSWORD)"
 echo "Store address: $STORE_ADDRESS, $STORE_POSTCODE $STORE_CITY"

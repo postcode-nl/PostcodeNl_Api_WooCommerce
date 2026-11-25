@@ -275,6 +275,7 @@ const AutocompleteInput = forwardRef(
 			ref={inputRef}
 			label={__('Start typing your address or zip/postal code', 'postcode-eu-address-validation')}
 			value={value}
+			autoComplete="postcode-eu-autofill-disabled"
 			onChange={(newValue) => {
 				hasError || validateInput(true);
 				setValue(newValue);

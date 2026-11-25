@@ -22,6 +22,13 @@ export default [
 	},
 	pluginJs.configs.recommended,
 	pluginReact.configs.flat.recommended,
+	{
+		settings: {
+			react: {
+				version: 'detect',
+			},
+		},
+	},
 	reactHooks.configs['recommended-latest'],
 	{
 		rules: {

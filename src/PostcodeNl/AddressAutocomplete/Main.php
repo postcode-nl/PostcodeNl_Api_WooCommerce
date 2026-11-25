@@ -108,7 +108,7 @@ class Main
 				'postcode-eu-autofill',
 				'postcode-eu-autofill-intl',
 			],
-			'autocomplete' => 'off',
+			'autocomplete' => 'postcode-eu-autofill-disabled',
 			'priority' => 45,
 		];
 
@@ -123,7 +123,7 @@ class Main
 				'postcode-eu-autofill-nl',
 				'postcode-eu-autofill-nl-postcode',
 			],
-			'autocomplete' => 'off',
+			'autocomplete' => 'postcode-eu-autofill-disabled',
 			'priority' => 46,
 		];
 
@@ -138,7 +138,7 @@ class Main
 				'postcode-eu-autofill-nl',
 				'postcode-eu-autofill-nl-house-number',
 			],
-			'autocomplete' => 'off',
+			'autocomplete' => 'postcode-eu-autofill-disabled',
 			'priority' => 47,
 		];
 
@@ -153,6 +153,7 @@ class Main
 				'postcode-eu-autofill-nl-house-number-select',
 			],
 			'options' => [esc_html__('- Select house number -', 'postcode-eu-address-validation')],
+			'autocomplete' => 'postcode-eu-autofill-disabled',
 			'priority' => 48,
 		];
 

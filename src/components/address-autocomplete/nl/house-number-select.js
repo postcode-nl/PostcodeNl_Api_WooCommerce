@@ -61,6 +61,7 @@ const HouseNumberSelect = ({id, onChange, options = [], value = ADDITION_PLACEHO
 						id={id}
 						onChange={(e) => onChange(e.target.value)}
 						value={value}
+						autoComplete="postcode-eu-autofill-disabled"
 						aria-invalid={hasError}
 						aria-errormessage={validationErrorId}
 					>

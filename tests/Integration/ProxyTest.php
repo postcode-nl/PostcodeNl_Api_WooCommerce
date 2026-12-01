@@ -55,7 +55,7 @@ final class ProxyTest extends TestCase
 		$_SERVER[self::SESSION_SERVER_KEY] = 'session-1234';
 		$this->_mockCapturing(401, []);
 
-		$response = $this->_dieResponse([Main::getInstance()->getProxy(), $method]);
+		$response = $this->_dieResponse([Main::getInstance()->getProxy(), $method], 403);
 
 		self::assertSame(['error' => true, 'message' => 'Invalid or missing nonce.'], $response);
 		self::assertSame([], $this->_requestedUrls);
@@ -89,7 +89,7 @@ final class ProxyTest extends TestCase
 		$this->_useValidNonce();
 		$this->_mockCapturing(200, []);
 
-		$response = $this->_dieResponse([Main::getInstance()->getProxy(), $method]);
+		$response = $this->_dieResponse([Main::getInstance()->getProxy(), $method], 400);
 
 		self::assertTrue($response['error']);
 		self::assertStringContainsString('X-Autocomplete-Session', $response['message']);
@@ -116,7 +116,7 @@ final class ProxyTest extends TestCase
 		$_SERVER[self::SESSION_SERVER_KEY] = 'bad';
 		$this->_mockCapturing(401, []);
 
-		$response = $this->_dieResponse([Main::getInstance()->getProxy(), 'autocomplete']);
+		$response = $this->_dieResponse([Main::getInstance()->getProxy(), 'autocomplete'], 400);
 
 		self::assertTrue($response['error']);
 		self::assertStringContainsString('Session value `bad` does not conform', $response['message']);
@@ -130,7 +130,8 @@ final class ProxyTest extends TestCase
 	 *
 	 * @param int|null $apiStatus HTTP status returned by the API, or null for a transport error.
 	 * @param string $body Raw API response body.
-	 * @param int $responseStatus HTTP status the proxy answers with; the frontend falls back to manual entry on 503.
+	 * @param int $responseStatus HTTP status the proxy answers with; the frontend falls back to manual entry on 503
+	 *   and shows an error message on other failures.
 	 * @param int $failedCount Expected apiFailedCount in the option row.
 	 */
 	public function api_failure_answered_with_json_error(
@@ -173,13 +174,13 @@ final class ProxyTest extends TestCase
 	public function apiFailureProvider(): array
 	{
 		return [
-			'400'             => [400, '{}', 200, 0],
-			'401'             => [401, '{}', 200, 0],
+			'400'             => [400, '{}', 400, 0],
+			'401'             => [401, '{}', 502, 0],
 			'403'             => [403, '{}', 403, 0],
-			'404'             => [404, '{}', 200, 0],
-			'418'             => [418, '{}', 200, 0],
-			'429'             => [429, '{}', 200, 0],
-			'invalid JSON'    => [200, 'not json', 200, 0],
+			'404'             => [404, '{}', 502, 0],
+			'418'             => [418, '{}', 502, 0],
+			'429'             => [429, '{}', 502, 0],
+			'invalid JSON'    => [200, 'not json', 502, 0],
 			'500'             => [500, '{}', 503, 1],
 			'503'             => [503, '{}', 503, 1],
 			'transport error' => [null, '', 503, 1],
@@ -197,7 +198,7 @@ final class ProxyTest extends TestCase
 		$this->_useValidNonce();
 		$_GET['houseNumberAndAddition'] = $houseNumber;
 
-		$response = $this->_dieResponse([Main::getInstance()->getProxy(), 'dutchAddressLookup']);
+		$response = $this->_dieResponse([Main::getInstance()->getProxy(), 'dutchAddressLookup'], 400);
 
 		self::assertSame(['error' => true, 'message' => 'Missing house number.'], $response);
 	}
@@ -222,7 +223,7 @@ final class ProxyTest extends TestCase
 		$this->_useValidNonce();
 		unset($_GET['country']);
 
-		$response = $this->_dieResponse([Main::getInstance()->getProxy(), 'validate']);
+		$response = $this->_dieResponse([Main::getInstance()->getProxy(), 'validate'], 400);
 
 		self::assertSame(['error' => true, 'message' => 'Country not specified.'], $response);
 	}
@@ -233,12 +234,13 @@ final class ProxyTest extends TestCase
 	}
 
 	/**
-	 * Call a proxy endpoint that must end in wp_die() and return the decoded JSON body.
+	 * Call a proxy endpoint that must end in wp_die() with the given HTTP status and return the decoded JSON body.
 	 *
 	 * @param callable $call Proxy endpoint.
+	 * @param int $status Expected HTTP status; anything but 2xx makes the frontend take its error path.
 	 * @return array
 	 */
-	protected function _dieResponse(callable $call): array
+	protected function _dieResponse(callable $call, int $status): array
 	{
 		try
 		{
@@ -246,6 +248,8 @@ final class ProxyTest extends TestCase
 		}
 		catch (WPDieException $e)
 		{
+			self::assertSame($status, $e->getCode());
+
 			return json_decode($e->getMessage(), true);
 		}
 

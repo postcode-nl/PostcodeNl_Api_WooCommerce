@@ -5,9 +5,11 @@ namespace PostcodeNl\AddressAutocomplete;
 defined('ABSPATH') || exit;
 
 use PostcodeNl\AddressAutocomplete\Exception\AuthenticationException;
+use PostcodeNl\AddressAutocomplete\Exception\BadRequestException;
 use PostcodeNl\AddressAutocomplete\Exception\ClientException;
 use PostcodeNl\AddressAutocomplete\Exception\Exception;
 use PostcodeNl\AddressAutocomplete\Exception\ForbiddenException;
+use PostcodeNl\AddressAutocomplete\Exception\InvalidPostcodeException;
 use PostcodeNl\AddressAutocomplete\Exception\InvalidSessionValueException;
 use PostcodeNl\AddressAutocomplete\Exception\NotFoundException;
 
@@ -328,15 +330,28 @@ class Proxy
 	 */
 	protected function _handleException(\Exception $e): void
 	{
-		// The frontend falls back to manual address entry on 503.
+		// The frontend falls back to manual address entry on 503 and shows an error message on other failures.
 		if ($e instanceof ClientException && $e->isOutage())
 		{
 			Main::getInstance()->registerApiDown();
 			$status = 503;
 		}
+		elseif ($e instanceof ForbiddenException)
+		{
+			$status = 403;
+		}
+		elseif (
+			$e instanceof Exception
+			|| $e instanceof BadRequestException
+			|| $e instanceof InvalidPostcodeException
+			|| $e instanceof InvalidSessionValueException
+		)
+		{
+			$status = 400;
+		}
 		else
 		{
-			$status = $e instanceof ForbiddenException ? 403 : 200;
+			$status = 502;
 		}
 
 		$response = $this->_logException($e);

@@ -555,10 +555,15 @@
 			let options = document.createDocumentFragment();
 
 			address.houseNumberAdditions.forEach((addition) => options.appendChild(createOption(addition)));
-			options.appendChild(createOption(
-				address.unknownHouseNumberAddition,
-				'(' + __('unknown addition', 'postcode-eu-address-validation') + ')'
-			));
+
+			if (typeof address.unknownHouseNumberAddition === 'string')
+			{
+				options.appendChild(createOption(
+					address.unknownHouseNumberAddition,
+					'(' + __('unknown addition', 'postcode-eu-address-validation') + ')'
+				));
+			}
+
 			houseNumberSelect.append(options);
 
 			function createOption(addition, labelSuffix)

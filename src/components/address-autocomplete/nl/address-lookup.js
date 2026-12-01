@@ -110,14 +110,19 @@ const AddressLookup = forwardRef(
 		else if (status === ADDRESS_RESULT_STATUS.ADDITION_INCORRECT)
 		{
 			const options = address.houseNumberAdditions.map((addition) => ({
-					value: addition,
-					label: `${address.houseNumber} ${addition}`.trim(),
-				})),
-				labelSuffix = __('unknown addition', 'postcode-eu-address-validation');
-			options.push({
-				value: address.unknownHouseNumberAddition,
-				label: `${address.houseNumber} ${address.unknownHouseNumberAddition} (${labelSuffix})`,
-			});
+				value: addition,
+				label: `${address.houseNumber} ${addition}`.trim(),
+			}));
+
+			if (typeof address.unknownHouseNumberAddition === 'string')
+			{
+				const labelSuffix = __('unknown addition', 'postcode-eu-address-validation');
+				options.push({
+					value: address.unknownHouseNumberAddition,
+					label: `${address.houseNumber} ${address.unknownHouseNumberAddition} (${labelSuffix})`,
+				});
+			}
+
 			setHouseNumberOptions(options);
 		}
 		else if (status === ADDRESS_RESULT_STATUS.PO_BOX_NOT_ALLOWED)

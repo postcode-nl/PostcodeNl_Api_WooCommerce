@@ -8,7 +8,7 @@
 	"scripts": {
 		"build": "wp-scripts build",
 		"packages-update": "wp-scripts packages-update",
-		"plugin-zip": "wp-scripts plugin-zip",
+		"plugin-zip": "mkdir -p dist && git archive --format=zip --prefix=postcode-eu-address-validation/ -o dist/postcode-eu-address-validation.zip HEAD",
 		"start": "wp-scripts start",
 		"env:setup": "sh bin/setup-env.sh",
 		"env:setup-shop": "docker compose run --rm -i tests bash bin/setup-test-shop.sh",

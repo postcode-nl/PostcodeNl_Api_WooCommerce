@@ -1,424 +1,432 @@
 # Copyright (C) 2026 Postcode.nl
-# This file is distributed under the FreeBSD license.
+# This file is distributed under the BSD-2-Clause-FreeBSD.
 msgid ""
 msgstr ""
-"Project-Id-Version: Postcode.eu Address Validation 2.7.3\n"
-"Report-Msgid-Bugs-To: https://github.com/postcode-nl/PostcodeNl_Api_WooCommerce\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-04-07T12:21:17+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.11.0\n"
+"POT-Creation-Date: 2026-12-08T13:22:49+00:00\n"
+"Project-Id-Version: Postcode.eu Address Validation 2.9.3\n"
+"Report-Msgid-Bugs-To: https://github.com/postcode-nl/PostcodeNl_Api_WooCommerce\n"
 "X-Domain: postcode-eu-address-validation\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: postcode-eu-address-validation.php
+#: postcode-eu-address-validation.php:3
 msgid "Postcode.eu Address Validation"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: postcode-eu-address-validation.php
+#: postcode-eu-address-validation.php:4
 msgid "https://www.postcode.eu/products/address-api/implementation"
 msgstr ""
 
 #. Description of the plugin
-#: postcode-eu-address-validation.php
+#: postcode-eu-address-validation.php:5
 msgid "Address autocomplete and validation using the Postcode.eu API."
 msgstr ""
 
 #. Author of the plugin
-#: postcode-eu-address-validation.php
+#: postcode-eu-address-validation.php:7
 msgid "Postcode.nl"
 msgstr ""
 
 #. Author URI of the plugin
-#: postcode-eu-address-validation.php
+#: postcode-eu-address-validation.php:8
 msgid "https://www.postcode.nl"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Main.php:106
+#: src/PostcodeNl/AddressAutocomplete/Main.php:104
 #: build/billing-address-autocomplete-frontend.js:1
 #: build/shipping-address-autocomplete-frontend.js:1
-#: src/components/address-autocomplete/intl/input.js:288
+#: src/components/address-autocomplete/intl/input.js:276
 msgid "Start typing your address or zip/postal code"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Main.php:119
+#: src/PostcodeNl/AddressAutocomplete/Main.php:117
 #: build/billing-address-autocomplete-frontend.js:1
 #: build/shipping-address-autocomplete-frontend.js:1
-#: src/components/address-autocomplete/nl/address-lookup.js:260
+#: src/components/address-autocomplete/nl/address-lookup.js:301
 msgid "Postcode"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Main.php:120
+#: src/PostcodeNl/AddressAutocomplete/Main.php:118
 msgid "1234 AB"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Main.php:134
+#: src/PostcodeNl/AddressAutocomplete/Main.php:132
 #: build/billing-address-autocomplete-frontend.js:1
 #: build/shipping-address-autocomplete-frontend.js:1
-#: src/components/address-autocomplete/nl/address-lookup.js:269
+#: src/components/address-autocomplete/nl/address-lookup.js:312
 msgid "House number and addition"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Main.php:135
+#: src/PostcodeNl/AddressAutocomplete/Main.php:133
 msgid "123 A"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Main.php:149
+#: src/PostcodeNl/AddressAutocomplete/Main.php:147
 #: build/billing-address-autocomplete-frontend.js:1
 #: build/shipping-address-autocomplete-frontend.js:1
 #: src/components/address-autocomplete/nl/house-number-select.js:56
 msgid "Which house number do you mean?"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Main.php:157
+#: src/PostcodeNl/AddressAutocomplete/Main.php:155
 msgid "- Select house number -"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Main.php:171
+#: src/PostcodeNl/AddressAutocomplete/Main.php:170
 msgid "Settings"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Main.php:175
+#: src/PostcodeNl/AddressAutocomplete/Main.php:174
 msgid "API account"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Main.php:294
+#: src/PostcodeNl/AddressAutocomplete/Main.php:278
 msgid "Postcode and house number"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Main.php:296
+#: src/PostcodeNl/AddressAutocomplete/Main.php:280
 msgid "Enter a postcode and house number."
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Main.php:298
+#: src/PostcodeNl/AddressAutocomplete/Main.php:282
+#: build/billing-address-autocomplete-frontend.js:1
+#: build/shipping-address-autocomplete-frontend.js:1
+#: src/components/address-autocomplete/intl/bypass.js:18
 msgid "Enter an address"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Main.php:332
+#: src/PostcodeNl/AddressAutocomplete/Main.php:352
 msgid "Please enter a postcode and house number for the billing address."
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Main.php:336
+#: src/PostcodeNl/AddressAutocomplete/Main.php:356
 msgid "Please enter and select a billing address."
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Main.php:354
+#: src/PostcodeNl/AddressAutocomplete/Main.php:374
 msgid "Please enter a postcode and house number for the shipping address."
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Main.php:358
+#: src/PostcodeNl/AddressAutocomplete/Main.php:378
 msgid "Please enter and select a shipping address."
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Main.php:403
+#: src/PostcodeNl/AddressAutocomplete/Main.php:423
 msgid "WooCommerce is required"
 msgstr ""
 
 #. translators: %s is the plugin name.
-#: src/PostcodeNl/AddressAutocomplete/Main.php:406
+#: src/PostcodeNl/AddressAutocomplete/Main.php:426
+#, php-format
 msgid "%s requires the WooCommerce plugin to be activated to be able to add address autocomplete to the checkout form."
 msgstr ""
 
 #. translators: %1$s is the plugin name, %2$s is API account status.
-#: src/PostcodeNl/AddressAutocomplete/Main.php:432
+#: src/PostcodeNl/AddressAutocomplete/Main.php:452
+#, php-format
 msgid "%1$s status: %2$s"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:133
+#: src/PostcodeNl/AddressAutocomplete/Options.php:124
 msgid "Not accessible."
 msgstr ""
 
 #. translators: %s is the plugin name.
-#: src/PostcodeNl/AddressAutocomplete/Options.php:149
+#: src/PostcodeNl/AddressAutocomplete/Options.php:140
+#, php-format
 msgid "%s settings"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:157
+#: src/PostcodeNl/AddressAutocomplete/Options.php:148
 msgid "API key"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:161
+#: src/PostcodeNl/AddressAutocomplete/Options.php:152
 msgid "The API key is provided by Postcode.eu after completing account registration. You can also request new credentials if you lost them."
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:168
+#: src/PostcodeNl/AddressAutocomplete/Options.php:159
 msgid "https://account.postcode.eu/"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:169
+#: src/PostcodeNl/AddressAutocomplete/Options.php:160
 msgid "Log into your Postcode.eu account"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:174
-#: src/PostcodeNl/AddressAutocomplete/Options.php:213
+#: src/PostcodeNl/AddressAutocomplete/Options.php:165
+#: src/PostcodeNl/AddressAutocomplete/Options.php:204
 msgid "https://www.postcode.eu/products/address-api/prices"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:175
+#: src/PostcodeNl/AddressAutocomplete/Options.php:166
 msgid "Register a new Postcode.eu account"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:179
+#: src/PostcodeNl/AddressAutocomplete/Options.php:170
 msgid "API secret"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:183
+#: src/PostcodeNl/AddressAutocomplete/Options.php:174
 msgid "Your API secret as provided by Postcode.eu."
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:186
+#: src/PostcodeNl/AddressAutocomplete/Options.php:177
 msgid "Address field display mode"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:190
+#: src/PostcodeNl/AddressAutocomplete/Options.php:181
 msgid "How to display the address fields in the checkout form."
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:194
+#: src/PostcodeNl/AddressAutocomplete/Options.php:185
 msgid "Add manual entry link"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:198
+#: src/PostcodeNl/AddressAutocomplete/Options.php:189
 msgid "Allows users to skip the autocomplete field and manually enter an address. Enabling this option may lead to invalid addresses. Applies only to the full lookup method."
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:202
+#: src/PostcodeNl/AddressAutocomplete/Options.php:193
 msgid "Dutch address lookup method"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:206
+#: src/PostcodeNl/AddressAutocomplete/Options.php:197
 msgid "Which method to use for Dutch address lookups. \"Full lookup\" allows searching through city and street names, the \"Postcode and house number only\" method only supports exact postcode and house number lookups but costs less per address."
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:214
+#: src/PostcodeNl/AddressAutocomplete/Options.php:205
 msgid "Product pricing"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:219
+#: src/PostcodeNl/AddressAutocomplete/Options.php:210
 msgid "PO box shipping"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:223
+#: src/PostcodeNl/AddressAutocomplete/Options.php:214
 msgid "Allow or deny shipping to post office boxes."
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:224
+#: src/PostcodeNl/AddressAutocomplete/Options.php:215
 msgid "Allow"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:224
+#: src/PostcodeNl/AddressAutocomplete/Options.php:215
 msgid "Deny"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:250
+#: src/PostcodeNl/AddressAutocomplete/Options.php:241
 msgid "Enabled countries"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:258
+#: src/PostcodeNl/AddressAutocomplete/Options.php:249
 msgid "Save changes"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:275
+#: src/PostcodeNl/AddressAutocomplete/Options.php:266
 msgid "API connection"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:278
+#: src/PostcodeNl/AddressAutocomplete/Options.php:269
 msgid "API status"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:281
+#: src/PostcodeNl/AddressAutocomplete/Options.php:272
 msgid "Up"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:282
+#: src/PostcodeNl/AddressAutocomplete/Options.php:273
 msgid "Down"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:283
+#: src/PostcodeNl/AddressAutocomplete/Options.php:274
 msgid "https://status.postcode.eu/"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:284
+#: src/PostcodeNl/AddressAutocomplete/Options.php:275
 msgid "View API status page"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:289
+#: src/PostcodeNl/AddressAutocomplete/Options.php:280
 msgid "Subscription status"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:296
+#: src/PostcodeNl/AddressAutocomplete/Options.php:287
 msgid "Subscription status retrieved"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:298
+#: src/PostcodeNl/AddressAutocomplete/Options.php:289
 msgid "Never"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:306
+#: src/PostcodeNl/AddressAutocomplete/Options.php:297
 msgid "API account name"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:314
+#: src/PostcodeNl/AddressAutocomplete/Options.php:305
 msgid "API subscription start date"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:323
+#: src/PostcodeNl/AddressAutocomplete/Options.php:314
 msgid "API subscription usage"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:326
+#: src/PostcodeNl/AddressAutocomplete/Options.php:317
 msgid "euro"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:337
+#: src/PostcodeNl/AddressAutocomplete/Options.php:328
 msgid "Debug information"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:340
+#: src/PostcodeNl/AddressAutocomplete/Options.php:331
 msgid "View technical information about your system and plugin configuration."
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:344
+#: src/PostcodeNl/AddressAutocomplete/Options.php:335
 msgid "Please copy and provide this information when contacting support to help us resolve your issue faster."
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:355
+#: src/PostcodeNl/AddressAutocomplete/Options.php:346
 msgid "Hide debug information"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:363
+#: src/PostcodeNl/AddressAutocomplete/Options.php:354
 msgid "View debug information"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:629
+#: src/PostcodeNl/AddressAutocomplete/Options.php:620
 msgid "new"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:631
+#: src/PostcodeNl/AddressAutocomplete/Options.php:622
 msgid "active"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:633
+#: src/PostcodeNl/AddressAutocomplete/Options.php:624
 msgid "invalid key and/or secret"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:635
+#: src/PostcodeNl/AddressAutocomplete/Options.php:626
 msgid "inactive"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:646
+#: src/PostcodeNl/AddressAutocomplete/Options.php:637
 msgid "Add your Postcode.eu API subscription key and secret."
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:648
+#: src/PostcodeNl/AddressAutocomplete/Options.php:639
 msgid "Make sure you used the correct Postcode.eu API subscription key and secret."
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:650
+#: src/PostcodeNl/AddressAutocomplete/Options.php:641
 msgid "The Postcode.eu API is successfully connected."
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:652
+#: src/PostcodeNl/AddressAutocomplete/Options.php:643
 msgid "Your Postcode.eu API subscription is currently inactive, please login to your account and follow the steps to activate your account."
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:910
+#: src/PostcodeNl/AddressAutocomplete/Options.php:925
 msgid "Hide fields and show a formatted address instead (default)"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:911
+#: src/PostcodeNl/AddressAutocomplete/Options.php:926
 msgid "Hide fields until an address is selected (classic checkout only)"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:912
+#: src/PostcodeNl/AddressAutocomplete/Options.php:927
 msgid "Show fields"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:919
+#: src/PostcodeNl/AddressAutocomplete/Options.php:934
 msgid "Full lookup (default)"
 msgstr ""
 
-#: src/PostcodeNl/AddressAutocomplete/Options.php:920
+#: src/PostcodeNl/AddressAutocomplete/Options.php:935
 msgid "Postcode and house number only"
 msgstr ""
 
-#: assets/js/postcode-eu-autofill.js:351
+#: assets/js/postcode-eu-autofill.js:402
 #: build/billing-address-autocomplete-frontend.js:1
 #: build/shipping-address-autocomplete-frontend.js:1
-#: src/components/address-autocomplete/nl/address-lookup.js:264
+#: src/components/address-autocomplete/nl/address-lookup.js:55
 msgid "Please enter a valid postcode"
 msgstr ""
 
-#: assets/js/postcode-eu-autofill.js:362
+#: assets/js/postcode-eu-autofill.js:413
 #: build/billing-address-autocomplete-frontend.js:1
 #: build/shipping-address-autocomplete-frontend.js:1
-#: src/components/address-autocomplete/nl/address-lookup.js:273
+#: src/components/address-autocomplete/nl/address-lookup.js:56
 msgid "Please enter a valid house number"
 msgstr ""
 
-#: assets/js/postcode-eu-autofill.js:414
+#: assets/js/postcode-eu-autofill.js:453
 msgid "Please select a house number."
 msgstr ""
 
-#: assets/js/postcode-eu-autofill.js:460
+#: assets/js/postcode-eu-autofill.js:499
 #: build/billing-address-autocomplete-frontend.js:1
 #: build/shipping-address-autocomplete-frontend.js:1
-#: src/components/address-autocomplete/nl/address-lookup.js:76
+#: src/components/address-autocomplete/nl/address-lookup.js:105
 msgid "Address not found."
 msgstr ""
 
-#: assets/js/postcode-eu-autofill.js:469
-#: assets/js/postcode-eu-autofill.js:658
-#: assets/js/postcode-eu-autofill.js:789
-#: assets/js/postcode-eu-autofill.js:957
+#: assets/js/postcode-eu-autofill.js:508
+#: assets/js/postcode-eu-autofill.js:680
+#: assets/js/postcode-eu-autofill.js:777
+#: assets/js/postcode-eu-autofill.js:938
 #: build/billing-address-autocomplete-frontend.js:1
 #: build/shipping-address-autocomplete-frontend.js:1
 #: src/components/address-autocomplete/intl/input.js:77
-#: src/components/address-autocomplete/intl/input.js:138
-#: src/components/address-autocomplete/nl/address-lookup.js:98
+#: src/components/address-autocomplete/intl/input.js:128
+#: src/components/address-autocomplete/nl/address-lookup.js:132
 msgid "Sorry, we cannot ship to a PO Box address."
 msgstr ""
 
-#: assets/js/postcode-eu-autofill.js:498
+#: assets/js/postcode-eu-autofill.js:537
 #: build/billing-address-autocomplete-frontend.js:1
 #: build/shipping-address-autocomplete-frontend.js:1
-#: src/components/address-autocomplete/nl/address-lookup.js:160
+#: src/components/address-autocomplete/nl/address-lookup.js:198
 msgid "An error has occurred. Please try again later or contact us."
 msgstr ""
 
-#: assets/js/postcode-eu-autofill.js:522
-#: src/components/address-autocomplete/nl/address-lookup.js:87
+#: assets/js/postcode-eu-autofill.js:563
+#: build/billing-address-autocomplete-frontend.js:1
+#: build/shipping-address-autocomplete-frontend.js:1
+#: src/components/address-autocomplete/nl/address-lookup.js:119
 msgid "unknown addition"
 msgstr ""
 
-#: assets/js/postcode-eu-autofill.js:649
+#: assets/js/postcode-eu-autofill.js:671
 msgid "Please enter a valid address."
 msgstr ""
 
-#: assets/js/postcode-eu-autofill.js:866
+#: assets/js/postcode-eu-autofill.js:854
 #: build/billing-address-autocomplete-frontend.js:1
 #: build/shipping-address-autocomplete-frontend.js:1
-#: src/components/address-autocomplete/intl/input.js:205
+#: src/components/address-autocomplete/intl/input.js:193
 msgid "An error has occurred while retrieving address data. Please contact us if the problem persists."
 msgstr ""
 
-#: assets/js/postcode-eu-autofill.js:880
+#: assets/js/postcode-eu-autofill.js:868
 #: build/billing-address-autocomplete-frontend.js:1
 #: build/shipping-address-autocomplete-frontend.js:1
 #: src/components/address-autocomplete/intl/input.js:56
 msgid "Please enter an address and select it"
 msgstr ""
 
-#: assets/js/postcode-eu-autofill.js:949
+#: assets/js/postcode-eu-autofill.js:930
 msgid "Please select a valid address"
 msgstr ""
 
-#: assets/js/postcode-eu-autofill.js:988
+#: assets/js/postcode-eu-autofill.js:971
 msgid "Remove address"
 msgstr ""
 
@@ -430,7 +438,7 @@ msgstr ""
 
 #: build/billing-address-autocomplete-frontend.js:1
 #: build/shipping-address-autocomplete-frontend.js:1
-#: src/components/address-autocomplete/nl/house-number-select.js:68
+#: src/components/address-autocomplete/nl/house-number-select.js:69
 msgid "Select house number"
 msgstr ""
 

@@ -15,7 +15,7 @@ const AutocompleteBypass = ({forId, onClick}) => {
 				clearValidationError(forId);
 				onClick();
 			}}>
-				{__('Enter an address')}
+				{__('Enter an address', 'postcode-eu-address-validation')}
 			</a>
 		</span>
 	) : null;

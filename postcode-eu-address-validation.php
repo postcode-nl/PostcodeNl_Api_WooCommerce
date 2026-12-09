@@ -3,14 +3,14 @@
  * Plugin Name: Postcode.eu Address Validation
  * Plugin URI: https://www.postcode.eu/products/address-api/implementation
  * Description: Address autocomplete and validation using the Postcode.eu API.
- * Version: 2.9.3
+ * Version: 2.10.0
  * Author: Postcode.nl
  * Author URI: https://www.postcode.nl
  * License: BSD-2-Clause-FreeBSD
  * License URI: https://directory.fsf.org/wiki/License:BSD-2-Clause-FreeBSD
  * Text Domain: postcode-eu-address-validation
  * Requires at least: 6.3
- * Tested up to: 7.1
+ * Tested up to: 7.2
  * Requires PHP: 7.4
  * WC requires at least: 8.5
  * WC tested up to: 11.3

@@ -1,8 +1,8 @@
 === Postcode.eu Address Validation ===
 Contributors: postcodenl
 Tags: address validation, address autocomplete, postcode api, address api, postcode check
-Stable tag: 2.9.3
-Tested up to: 7.1
+Stable tag: 2.10.0
+Tested up to: 7.2
 License: BSD-2-Clause-FreeBSD
 License URI: https://directory.fsf.org/wiki/License:BSD-2-Clause-FreeBSD
 
@@ -79,6 +79,19 @@ For more details on the Postcode.eu API and how to obtain an account, please vis
 * If the above didn't answer your question, [contact us](https://www.postcode.eu/contact).
 
 == Changelog ==
+
+= 2.10.0 =
+* Require WordPress 6.3 or higher.
+* Add `postcodenl_enqueue_assets` filter to limit where frontend assets load.
+* Make classic checkout script compatible with jQuery 4.
+* Improve browser autofill prevention.
+* Use minified autocomplete library.
+* Improve handling of API errors and outages, including in blocks checkout.
+* Fix province/state handling in classic checkout.
+* Fix account status refresh on the settings page.
+* Update street and building line when selecting a house number addition.
+* Hide "unknown addition" option when no house number addition was entered.
+* Fix missing text domain for "Enter an address" link.
 
 = 2.9.3 =
 * Show postcode and house number errors on checkout submit.
